@@ -27,6 +27,20 @@ let
     export BORG_PASSCOMMAND='cat ${stateDir}/passphrase'
     export BORG_RSH='ssh -i ${stateDir}/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=${stateDir}/known_hosts'
 
+    # After a timer wake from suspend the path to the server can be down or
+    # refusing for a while (seen 2026-11-28: "Connection refused" for minutes).
+    # Wait up to ~15 min for the SSH port instead of burning the unit's retries.
+    for i in $(seq 1 60); do
+      if (exec 3<>/dev/tcp/${borg.server}/${toString borg.port}) 2>/dev/null; then
+        break
+      fi
+      if [ "$i" = 60 ]; then
+        echo "borgwarehouse ssh ${borg.server}:${toString borg.port} unreachable after 15 min" >&2
+        exit 1
+      fi
+      sleep 15
+    done
+
     # This host is the only client of its repo and the unit is a single-instance
     # oneshot, so any lock still present is stale (e.g. server OOM-killed mid-run).
     borg break-lock || true
