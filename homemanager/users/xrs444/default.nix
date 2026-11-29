@@ -226,6 +226,7 @@ in
   # was what dragged Django's test suite into xcog1's build (bug-526).
   imports = lib.optionals (!isServer) [
     ../../common/apps/vscode
+    ../../common/apps/zed
     ../../common/shell/atuin.nix
     ../../common/syncthing.nix
     ./shell/starship.nix
