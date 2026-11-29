@@ -31,6 +31,7 @@
     ./reverse-proxy
     ./ser2net
     ./socat
+    ./state-backup
     ./tailscale
     ./talos
     ./tftpd

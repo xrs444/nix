@@ -89,6 +89,7 @@
             "monitoring-server"
             "github-runner"
             "auto-upgrade"
+            "state-backup"
           ];
         };
         xsvr2 = {

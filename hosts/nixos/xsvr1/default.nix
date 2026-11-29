@@ -20,6 +20,21 @@
     ./vms.nix
   ];
 
+  # Non-rebuildable state on the root mdraid, mirrored to /zfs/systembackups
+  # (sanoid-snapshotted, syncoid-replicated to xsvr2). Kanidm's own 02:00
+  # online backups are mirrored, not the live DB, so the copy is consistent.
+  # syncoid's SSH key is not listed: it comes from sops and is re-installed on boot.
+  services.stateBackup.paths = [
+    "/var/lib/kanidm/backups"
+    "/var/lib/acme"
+    "/var/lib/samba"
+    "/var/lib/github-runner"
+    "/etc/ssh/ssh_host_ed25519_key"
+    "/etc/ssh/ssh_host_ed25519_key.pub"
+    "/etc/ssh/ssh_host_rsa_key"
+    "/etc/ssh/ssh_host_rsa_key.pub"
+  ];
+
   networking.hostName = hostname;
   networking.hostId = "0814bb9a";
   networking.useNetworkd = true;
