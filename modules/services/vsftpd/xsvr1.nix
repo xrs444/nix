@@ -40,7 +40,29 @@
   systemd.tmpfiles.rules = [
     "d /zfs/systembackups 0755 root root -"
     "d /zfs/systembackups/omada 0755 omada-ftp omada-ftp -"
+    # SFTP replacement for the cleartext FTP backups (Omada supports SFTP). sshd requires a
+    # chroot root that is root-owned and not group/other-writable, so the writable upload dir is
+    # a subdirectory: Omada's SFTP "path" is /backups. FTP and SFTP run in parallel until the
+    # controller is switched over, then vsftpd is removed.
+    "d /zfs/systembackups/omada-sftp 0755 root root -"
+    "d /zfs/systembackups/omada-sftp/backups 0755 omada-ftp omada-ftp -"
   ];
+
+  # SFTP-only access for the existing omada-ftp account (same sops password). Password auth is
+  # off globally (modules/services/openssh); it is enabled only for this user and only from the
+  # Talos node subnet (Omada's pod is masqueraded to a node IP). The user gets no shell, no
+  # forwarding, and is confined to the chroot. Omada must be pointed at xsvr1's IPv4 address
+  # (172.20.3.201) — an IPv6 connection would not match the Address restriction.
+  services.openssh.extraConfig = ''
+    Match User omada-ftp Address 172.20.3.0/24
+      PasswordAuthentication yes
+      ChrootDirectory /zfs/systembackups/omada-sftp
+      ForceCommand internal-sftp -d /backups
+      AllowTcpForwarding no
+      X11Forwarding no
+      PermitTTY no
+      PermitTunnel no
+  '';
 
   # Ensure ownership is set after user creation
   systemd.services.vsftpd-setup = {
