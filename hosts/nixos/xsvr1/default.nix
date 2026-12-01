@@ -100,7 +100,30 @@
     dates = lib.mkForce "daily";
     options = lib.mkForce "--delete-older-than 7d";
   };
+  # Dedicated scratch SSD for nix build directories (2026-12-01). The CI runner
+  # on this host does full build-all runs whose nix-daemon writes (30-140 MB/s)
+  # saturated the root mirror's single BX500 and stalled the Talos VM's etcd
+  # fsyncs. This is the former mirror member (sdc, which had SCSI task aborts
+  # and CRC errors), so it holds disposable data only. nofail: a hung or
+  # missing drive must never block boot; builds simply fail until it returns.
+  # Created by hand: mkfs.xfs -L nixbuild /dev/disk/by-id/ata-CT1000BX500SSD1_2434E9882FC2
+  fileSystems."/var/lib/nix-build" = {
+    device = "/dev/disk/by-label/nixbuild";
+    fsType = "xfs";
+    options = [
+      "nofail"
+      "noatime"
+      "x-systemd.device-timeout=10s"
+    ];
+  };
+
   nix.settings = {
+    # Build directories live on the scratch SSD above, not the root mirror.
+    # GOTCHA: if the nofail mount is absent, /var/lib/nix-build is just an
+    # empty directory on root, so builds silently fall back to root (and the
+    # old stalls). Check `findmnt /var/lib/nix-build` after any sdc trouble.
+    build-dir = "/var/lib/nix-build";
+
     # Trigger GC automatically if store drops below 10 GiB free,
     # stopping once 50 GiB is reclaimed. Fires mid-build if needed.
     min-free = 10737418240; # 10 GiB
