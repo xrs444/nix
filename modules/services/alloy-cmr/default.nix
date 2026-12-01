@@ -161,6 +161,21 @@ let
         source_labels = ["__journal_priority_keyword"]
         target_label  = "level"
       }
+      rule {
+        // Audit records (modules/services/auditd): via the audisp-syslog plugin,
+        // or straight from the kernel if journald's audit socket is active.
+        // Lets Loki alert rules select them cheaply with {audit="true"}.
+        source_labels = ["__journal_syslog_identifier"]
+        regex         = "audisp-syslog|audispd"
+        target_label  = "audit"
+        replacement   = "true"
+      }
+      rule {
+        source_labels = ["__journal__transport"]
+        regex         = "audit"
+        target_label  = "audit"
+        replacement   = "true"
+      }
     }
 
     loki.source.journal "host" {

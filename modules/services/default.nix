@@ -6,6 +6,7 @@
     ./adguard
     ./alloy-cmr
     ./arm
+    ./auditd
     ./auto-upgrade
     ./asterisk
     ./phone-config-nginx
