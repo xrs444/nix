@@ -117,6 +117,27 @@
     ];
   };
 
+  # The binary cache (nginx root, CI `nix copy` target, cleanup job, file://
+  # substituters) also lives on the scratch SSD, bind-mounted over its existing
+  # path so nothing that references /var/lib/nixcache/cache has to change.
+  # It's ephemeral: CI repopulates it. If the SSD is absent the bind mount is
+  # skipped (nofail) and the old directory on root is used instead -- delete
+  # that old copy only after confirming `findmnt /var/lib/nixcache/cache`.
+  fileSystems."/var/lib/nixcache/cache" = {
+    device = "/var/lib/nix-build/nixcache";
+    fsType = "none";
+    options = [
+      "bind"
+      "nofail"
+      "x-systemd.requires-mounts-for=/var/lib/nix-build"
+    ];
+  };
+  systemd.tmpfiles.rules = [
+    # Source directory for the bind mount above; same ownership as the module's
+    # own rule for /var/lib/nixcache/cache (builder writes, nginx reads via group).
+    "d /var/lib/nix-build/nixcache 0775 builder builder -"
+  ];
+
   nix.settings = {
     # Build directories live on the scratch SSD above, not the root mirror.
     # GOTCHA: if the nofail mount is absent, /var/lib/nix-build is just an
