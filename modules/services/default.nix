@@ -10,6 +10,7 @@
     ./phone-config-nginx
     ./borgbackup
     ./determinate-nix
+    ./docker-address-pools
     ./bird-bgp
     ./flakehub-auth
     ./fwupd
