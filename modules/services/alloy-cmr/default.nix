@@ -29,6 +29,19 @@ let
   credentialName = "cmr_write_password";
   credentialPath = "/run/credentials/alloy.service/${credentialName}";
 
+  # SNMP exporter config (auth + if_mib module), rendered by sops-nix so the community
+  # string never lands in the Nix store, then handed to Alloy as a systemd credential.
+  snmpCredentialName = "snmp.yml";
+  snmpConfigPath = "/run/credentials/alloy.service/${snmpCredentialName}";
+
+  # Omada devices polled over SNMP v2c (site-wide community, set in the Omada site
+  # settings). Interface state/traffic only; CPU/memory are not exposed over SNMP here.
+  snmpTargets = {
+    cmrfw = "192.168.0.1";
+    cmrswcore = "192.168.0.2";
+    cmrwap = "192.168.0.3";
+  };
+
   # CMR devices probed with ICMP from the Pi (addresses from the Omada site).
   pingTargets = {
     cmrfw = "192.168.0.1";
@@ -107,6 +120,36 @@ let
       forward_to = [prometheus.remote_write.home.receiver]
     }
 
+    // NAS host metrics: node_exporter container on cmrnas (hosts/nixable/cmrnas),
+    // including mdadm RAID state (node_md_*), filesystem usage and load.
+    prometheus.scrape "nas" {
+      targets = [
+        { "__address__" = "192.168.0.11:9100", "instance" = "cmrnas" },
+      ]
+      job_name   = "cmrnas-node"
+      forward_to = [prometheus.remote_write.home.receiver]
+    }
+
+    // Interface state/traffic of the ER605, switch and AP over SNMP v2c
+    prometheus.exporter.snmp "cmr" {
+      config_file = "${snmpConfigPath}"
+    ${lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (name: address: ''
+        target "${name}" {
+          address = "${address}"
+          module  = "if_mib"
+          auth    = "cmr_v2c"
+        }
+      '') snmpTargets
+    )}
+    }
+
+    prometheus.scrape "snmp" {
+      targets    = prometheus.exporter.snmp.cmr.targets
+      job_name   = "cmr-snmp"
+      forward_to = [prometheus.remote_write.home.receiver]
+    }
+
     // ---- logs ----
     loki.relabel "journal" {
       forward_to = []
@@ -135,6 +178,24 @@ lib.mkIf hasRole {
     mode = "0400";
   };
 
+  # SNMP v2c community of the Omada site (Omada: Settings > Site > Service > SNMP).
+  # Add `cmr_snmp_community` to secrets/cmr.yaml with `sops secrets/cmr.yaml`.
+  sops.secrets.cmr_snmp_community = {
+    sopsFile = ../../../secrets/cmr.yaml;
+    key = "cmr_snmp_community";
+    mode = "0400";
+  };
+
+  sops.templates."alloy-cmr-snmp.yml" = {
+    mode = "0400";
+    content = ''
+      auths:
+        cmr_v2c:
+          community: ${config.sops.placeholder.cmr_snmp_community}
+          version: 2
+    '' + builtins.readFile ./snmp-modules.yaml;
+  };
+
   services.alloy = {
     enable = true;
     # Local-only status/UI listener; nothing is exposed on the LAN.
@@ -151,7 +212,10 @@ lib.mkIf hasRole {
       # Read the journal for loki.source.journal.
       SupplementaryGroups = [ "systemd-journal" ];
       # Delivered as /run/credentials/alloy.service/cmr_write_password.
-      LoadCredential = [ "${credentialName}:${config.sops.secrets."${credentialName}".path}" ];
+      LoadCredential = [
+        "${credentialName}:${config.sops.secrets."${credentialName}".path}"
+        "${snmpCredentialName}:${config.sops.templates."alloy-cmr-snmp.yml".path}"
+      ];
     };
   };
 

@@ -424,6 +424,9 @@
           xdt3-r = nixible_lib.mkNixibleCli ./hosts/nixable/xdt3-r/default.nix;
           xdash1 = nixible_lib.mkNixibleCli ./hosts/nixable/xdash1/default.nix;
           xfw = nixible_lib.mkNixibleCli ./hosts/nixable/xfw/default.nix;
+          # CMR site NAS (Synology DS923+): node_exporter container for the CMR collector.
+          # Run `nix run .#cmrnas -- --ask-become-pass` (DSM sudo needs a password).
+          cmrnas = nixible_lib.mkNixibleCli ./hosts/nixable/cmrnas/default.nix;
           # Newly wired in 2026-08-17 — default.nix existed but was never registered here,
           # so it silently drifted from the hand-maintained playbook.yml/inventory.yml this
           # switch was actually deployed from. Now a faithful mirror of playbook.yml. Needs
