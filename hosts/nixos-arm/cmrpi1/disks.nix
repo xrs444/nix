@@ -1,45 +1,19 @@
-# Summary: Disk configuration for cmrpi1 - 256GB SSD via NVMe
-{ lib, ... }:
-
+# Summary: Disk configuration for cmrpi1 - 256GB SD card (Raspberry Pi 4)
+{ ... }:
 {
-  disko.devices = {
-    disk = {
-      main = {
-        # Placeholder - update with actual device ID after installation
-        # Find with: ls -la /dev/disk/by-id/
-        device = "/dev/disk/by-id/nvme-PLACEHOLDER";
-        type = "disk";
-        content = {
-          type = "gpt";
-          partitions = {
-            ESP = {
-              type = "EF00";
-              size = "1G";
-              content = {
-                type = "filesystem";
-                format = "vfat";
-                mountpoint = "/boot";
-                mountOptions = [ "umask=0077" ];
-              };
-            };
-            root = {
-              size = "100%";
-              content = {
-                type = "filesystem";
-                format = "ext4";
-                mountpoint = "/";
-              };
-            };
-          };
-        };
-      };
-    };
+  # SD card layout produced by the sdImage module (modules/sdImage/custom.nix):
+  # a FAT firmware partition and an ext4 root, found by label.
+  fileSystems."/" = {
+    device = "/dev/disk/by-label/NIXOS_SD";
+    fsType = "ext4";
   };
 
-  # Fallback filesystem configuration for initial SD card boot
-  # Note: Comment out disko.devices above and uncomment this for SD card deployment
-  # fileSystems."/" = {
-  #   device = "/dev/disk/by-label/NIXOS_SD";
-  #   fsType = "ext4";
-  # };
+  fileSystems."/boot" = {
+    device = "/dev/disk/by-label/FIRMWARE";
+    fsType = "vfat";
+  };
+
+  # No swap: swap on an SD card causes I/O hangs and burns write cycles. The Pi 4
+  # has 4GB of RAM, plenty for AdGuard + Alloy.
+  swapDevices = [ ];
 }

@@ -215,9 +215,10 @@
           enableHomeManager = false;
           roles = [
             "adguard"
-            "tailscale-package"
-            "monitoring-client"
-            "letsencrypt-host"
+            # Per-device Tailscale access only; site-to-site is the ER605<->Firewalla IPsec tunnel
+            "tailscale-access"
+            # Push-based telemetry home (replaces the pull-based monitoring-client role here)
+            "alloy-cmr"
             "auto-upgrade"
           ];
         };

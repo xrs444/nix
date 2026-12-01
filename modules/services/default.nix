@@ -4,6 +4,7 @@
   imports = [
     ./Samba
     ./adguard
+    ./alloy-cmr
     ./arm
     ./auto-upgrade
     ./asterisk

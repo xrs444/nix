@@ -1,17 +1,21 @@
-# Summary: Network configuration for cmrpi1
+# Summary: Network configuration for cmrpi1 - DHCP reservation on the ER605 (192.168.0.10), systemd-networkd
 { ... }:
 {
   networking = {
-    # Use NetworkManager for easier network configuration
-    networkmanager.enable = true;
-
-    # Disable dhcpcd as NetworkManager handles DHCP
+    # DHCP is handled by the systemd.network unit below.
     useDHCP = false;
+    useNetworkd = true;
+    networkmanager.enable = false;
+  };
 
-    # Allow DNS server to bind to all interfaces
-    firewall.interfaces = {
-      # Allow DNS queries on all network interfaces
-      # Specific interface configuration can be added here if needed
+  systemd.network = {
+    enable = true;
+    networks."40-ethernet" = {
+      matchConfig.Name = "en*";
+      networkConfig.DHCP = "ipv4";
+      # The DHCP server hands out this host as the primary resolver; do not use
+      # DHCP-supplied DNS (networking.nameservers points at the local AdGuard).
+      dhcpV4Config.UseDNS = false;
     };
   };
 }
