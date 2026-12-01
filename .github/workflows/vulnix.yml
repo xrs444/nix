@@ -1,0 +1,125 @@
+name: Vulnix CVE Scan
+
+# Weekly scan of every deployed host's runtime closure against the NVD with
+# vulnix, run on the self-hosted builder where the toplevels are already in
+# the store from deploy.yml (so the build step is mostly a no-op). A summary
+# goes to Apprise -> ntfy; the full per-host JSON is kept as a run artifact.
+# Triaged false positives go in .github/vulnix-whitelist.toml.
+
+on:
+  schedule:
+    - cron: '23 5 * * MON'
+  workflow_dispatch:
+
+env:
+  NIX_CONFIG: "accept-flake-config = true"
+  APPRISE_URL: https://apprise.xrs444.net/notify/apprise
+
+concurrency:
+  group: vulnix-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Scan host closures
+    runs-on: [self-hosted, nixos, builder]
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Scan
+        id: scan
+        run: |
+          set -uo pipefail
+          # Keep in sync with HOSTS in deploy.yml.
+          HOSTS=(xsvr1 xsvr2 xsvr3 xsvr4 xcomm1 xts1 xidm1 xpbx1 xlt1-t-vnixos xdt1-t xlt2-s vocibuild)
+          OUT=vulnix-results
+          mkdir -p "$OUT"
+
+          # vulnix from the flake's own pinned nixpkgs. Its NVD cache lives in
+          # ~/.cache/vulnix on the runner, so only the first run pulls the
+          # full feed.
+          VULNIX=$(nix build --no-link --print-out-paths --inputs-from . nixpkgs#vulnix)/bin/vulnix
+
+          SUMMARY=""
+          TOTAL_PKGS=0
+          TOTAL_HIGH=0
+          ERRORS=()
+          for host in "${HOSTS[@]}"; do
+            echo "=== $host ==="
+            if ! TOP=$(timeout 150m nix build --no-link --print-out-paths \
+                 --max-silent-time 1800 \
+                 ".#nixosConfigurations.$host.config.system.build.toplevel"); then
+              ERRORS+=("$host: build failed")
+              continue
+            fi
+            # -C: runtime closure only (what is actually deployed), not build deps.
+            "$VULNIX" -C --json -w .github/vulnix-whitelist.toml "$TOP" > "$OUT/$host.json"
+            RC=$?
+            # vulnix: 0 = clean, 2 = vulnerable, 3 = only whitelisted findings.
+            case $RC in
+              0|2|3) ;;
+              *) ERRORS+=("$host: vulnix exit $RC"); continue ;;
+            esac
+            PKGS=$(jq 'length' "$OUT/$host.json" 2>/dev/null || echo 0)
+            # Packages with at least one CVE scored CVSSv3 >= 7.0.
+            HIGH=$(jq '[.[] | select([(.cvssv3_basescore // {}) | .[] | select(. != null and . >= 7)] | length > 0)] | length' "$OUT/$host.json" 2>/dev/null || echo 0)
+            TOTAL_PKGS=$((TOTAL_PKGS + PKGS))
+            TOTAL_HIGH=$((TOTAL_HIGH + HIGH))
+            echo "$host: $PKGS vulnerable packages ($HIGH high/critical)"
+            if [ "$PKGS" -gt 0 ]; then
+              SUMMARY+="$host: $PKGS pkgs ($HIGH high)\n"
+            fi
+          done
+
+          # Top offenders across all hosts, deduplicated by package name.
+          TOP_PKGS=$(jq -rs '[.[][] | {n: .name, s: ([(.cvssv3_basescore // {}) | .[] | select(. != null)] | max // 0)}]
+                            | unique_by(.n) | sort_by(-.s) | .[:10] | map("\(.n) (\(.s))") | join(", ")' \
+                     "$OUT"/*.json 2>/dev/null || echo "")
+
+          {
+            echo "## Vulnix scan"
+            echo
+            echo "Vulnerable package instances: **$TOTAL_PKGS**, with CVSS >= 7: **$TOTAL_HIGH**"
+            echo
+            echo -e "$SUMMARY"
+            [ -n "$TOP_PKGS" ] && echo "Top by CVSS: $TOP_PKGS"
+            for e in "${ERRORS[@]}"; do echo "- ERROR $e"; done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "total=$TOTAL_PKGS" >> "$GITHUB_OUTPUT"
+          echo "high=$TOTAL_HIGH" >> "$GITHUB_OUTPUT"
+          echo "errors=${#ERRORS[@]}" >> "$GITHUB_OUTPUT"
+          printf '%b' "$SUMMARY" > "$OUT/summary.txt"
+          echo "$TOP_PKGS" > "$OUT/top.txt"
+          printf '%s\n' "${ERRORS[@]}" > "$OUT/errors.txt"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vulnix-results
+          path: vulnix-results/
+          retention-days: 90
+
+      - name: Notify via Apprise
+        if: always()
+        run: |
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          TOTAL="${{ steps.scan.outputs.total }}"
+          HIGH="${{ steps.scan.outputs.high }}"
+          ERRS="${{ steps.scan.outputs.errors }}"
+          if [ "${{ steps.scan.outcome }}" != "success" ] || [ -z "$TOTAL" ]; then
+            TITLE="Vulnix: scan failed"; TYPE=failure
+            BODY="Weekly CVE scan did not complete. $RUN_URL"
+          else
+            if [ "$HIGH" -gt 0 ]; then TYPE=warning; else TYPE=info; fi
+            TITLE="Vulnix: $HIGH high, $TOTAL total vulnerable packages"
+            BODY="$(cat vulnix-results/summary.txt)
+          Top: $(cat vulnix-results/top.txt)
+          Errors: $ERRS
+          $RUN_URL"
+          fi
+          jq -n --arg t "$TITLE" --arg b "$BODY" --arg ty "$TYPE" \
+            '{title: $t, body: $b, type: $ty, tag: "alerts"}' \
+          | curl -f --show-error --http1.1 --max-time 10 -X POST "$APPRISE_URL" \
+              -H "Content-Type: application/json" -d @- || true
