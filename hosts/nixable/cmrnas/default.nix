@@ -41,8 +41,11 @@ let
         command:
           - --path.rootfs=/host
           - --web.listen-address=192.168.0.11:9100
+        # No ":rslave" propagation flag: DSM's / is a private mount, so Docker refuses
+        # to start the container ("path / is mounted on / but it is not a shared or
+        # slave mount"). The default recursive bind still exposes /volume1 etc.
         volumes:
-          - /:/host:ro,rslave
+          - /:/host:ro
 
     networks:
       default:
