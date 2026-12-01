@@ -100,6 +100,14 @@ in
       openFirewall = false;
       # Scan for devices automatically
       devices = [ ];
+      # Poll SMART every 5 min, rescan devices hourly (defaults: 60s / 10m).
+      # On xsvr1 every disk sits behind an mpt3sas HBA + SAS expander, and the
+      # kernel log shows ATA pass-through commands from this exporter (identify
+      # 0xec, check-power-mode 0xe5, SMART read 0xb0) hitting the 7s SCSI timeout
+      # -> "attempting task abort" -> target reset (sdc ~12x since Nov 4, sdd on
+      # Oct 8). SMART data doesn't need minute-level freshness, so poll less.
+      maxInterval = lib.mkDefault "300s";
+      extraFlags = lib.mkDefault [ "--smartctl.rescan=1h" ];
     };
 
     # BIND DNS exporter - for DNS server monitoring
