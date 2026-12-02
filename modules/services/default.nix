@@ -17,6 +17,7 @@
     ./flakehub-auth
     ./fwupd
     ./github-runner
+    ./github-runner-standby
     ./iprouting
     ./kanidm
     ./keepalived

@@ -195,6 +195,7 @@
             "letsencrypt-host"
             "monitoring-client"
             "auto-upgrade"
+            "github-runner-standby"
             "borg-client"
           ];
         };
@@ -394,6 +395,7 @@
         talos = import ./modules/services/talos;
         tailscale = import ./modules/services/tailscale;
         github-runner = import ./modules/services/github-runner;
+        github-runner-standby = import ./modules/services/github-runner-standby;
       };
       formatter = lib.forAllSystems (system: inputs.nixpkgs.legacyPackages.${system}.nixfmt);
 
