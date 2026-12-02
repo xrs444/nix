@@ -78,6 +78,7 @@
           generateManCache = true;
           roles = [
             "kvm"
+            "nfs-server"
             "samba"
             "zfs"
             "zfs-replication-source"
