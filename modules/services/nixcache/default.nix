@@ -12,6 +12,12 @@ let
   ];
 
   isServer = lib.elem "${hostname}" ncRunCache;
+
+  # nginx's proxy cache for fallback requests to cache.nixos.org (up to 20g).
+  # Lives on xsvr1's scratch SSD mount (see hosts/nixos/xsvr1/default.nix),
+  # not /tmp on the root mirror. If that mount is absent, the tmpfiles rule
+  # below still creates the directory, so nginx falls back to root.
+  proxyCachePath = "/var/lib/nix-build/pkgcache";
 in
 {
   config = lib.mkIf isServer {
@@ -37,7 +43,7 @@ in
       "d /zfs/nixcache/builds 0775 builder builder -"
       "d /var/lib/nixcache 0755 root root -"
       "d /var/lib/nixcache/cache 0775 builder builder -"
-      "d /tmp/pkgcache 0755 nginx nginx -"
+      "d ${proxyCachePath} 0755 nginx nginx -"
     ];
 
     # Add nginx user to builder group so it can read the cache
@@ -111,12 +117,15 @@ in
     systemd.services.nginx.serviceConfig = {
       CPUWeight = 400;
       IOWeight = 400;
+      # nginx's unit is sandboxed (ProtectSystem=strict); the proxy cache dir is
+      # outside its default writable paths.
+      ReadWritePaths = [ proxyCachePath ];
     };
 
     services.nginx = {
       enable = true;
       appendHttpConfig = ''
-        proxy_cache_path /tmp/pkgcache levels=1:2 keys_zone=cachecache:100m max_size=20g inactive=365d use_temp_path=off;
+        proxy_cache_path ${proxyCachePath} levels=1:2 keys_zone=cachecache:100m max_size=20g inactive=365d use_temp_path=off;
         # Cache only success status codes; in particular we don't want to cache 404s.
         # See https://serverfault.com/a/690258/128321
         map $status $cache_header {
