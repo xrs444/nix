@@ -24,31 +24,27 @@ let
 
   alloyConfig = pkgs.writeText "alloy-config.alloy" ''
         loki.source.journal "journal" {
-          forward_to = [loki.relabel.journal.receiver]
-          max_age    = "12h"
-          labels     = {
+          // relabel_rules (not a relabel component in the forward_to chain) is what
+          // applies loki.relabel below: loki.source.journal strips __journal_*
+          // labels before forwarding, so a downstream relabel never sees them.
+          forward_to    = [loki.write.default.receiver]
+          relabel_rules = loki.relabel.journal.rules
+          max_age       = "12h"
+          labels        = {
             host = "${hostname}",
             job  = "systemd-journal",
           }
         }
 
         loki.relabel "journal" {
-          forward_to = [loki.write.default.receiver]
+          forward_to = []
           rule {
             source_labels = ["__journal__systemd_unit"]
             target_label  = "unit"
           }
           rule {
-            source_labels = ["__journal__systemd_slice"]
-            target_label  = "slice"
-          }
-          rule {
             source_labels = ["__journal__transport"]
             target_label  = "transport"
-          }
-          rule {
-            source_labels = ["__journal_priority"]
-            target_label  = "priority"
           }
           rule {
             source_labels = ["__journal_syslog_identifier"]
