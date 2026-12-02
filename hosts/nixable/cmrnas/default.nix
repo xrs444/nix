@@ -35,6 +35,11 @@ let
   # host network + pid host so the exporter sees the real host; no bridge network is
   # created (Docker's default pools overlap the home 172.16.0.0/12 ranges, which must
   # stay reachable through the IPsec tunnel).
+  # NOTE: this text is passed to Ansible's `raw` module, which splits its arguments with
+  # shell-style quoting. Do not put apostrophes or unbalanced quotes inside it (including
+  # in YAML comments), or the playbook fails to parse. The rootfs mount has no :rslave
+  # propagation flag on purpose: the DSM root is a private mount, so Docker refuses to
+  # start the container with it; the default recursive bind still exposes /volume1.
   composeFile = ''
     services:
       node-exporter:
@@ -46,9 +51,6 @@ let
         command:
           - --path.rootfs=/host
           - --web.listen-address=192.168.0.11:9100
-        # No ":rslave" propagation flag: DSM's / is a private mount, so Docker refuses
-        # to start the container ("path / is mounted on / but it is not a shared or
-        # slave mount"). The default recursive bind still exposes /volume1 etc.
         volumes:
           - /:/host:ro
 
