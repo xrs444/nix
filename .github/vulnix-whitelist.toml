@@ -1,0 +1,9 @@
+# vulnix whitelist for the weekly CVE scan (.github/workflows/vulnix.yml).
+# Add an entry when a finding is triaged as not applicable, so it stops
+# showing up in the weekly ntfy summary. Format:
+# https://github.com/nix-community/vulnix#whitelist
+#
+# ["openssl-3.0.13"]
+# cve = ["CVE-2024-0000"]
+# until = "2027-01-01"
+# comment = "Only affects feature X, which we don't enable"

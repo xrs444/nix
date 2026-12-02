@@ -6,6 +6,7 @@
     ./adguard
     ./alloy-cmr
     ./arm
+    ./auditd
     ./auto-upgrade
     ./asterisk
     ./phone-config-nginx
@@ -37,7 +38,7 @@
     ./tailscale
     ./talos
     ./tftpd
-    ./vsftpd
+    ./omada-sftp
     ./zfs
   ];
 }

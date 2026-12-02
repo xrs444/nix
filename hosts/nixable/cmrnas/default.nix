@@ -14,10 +14,15 @@
 #   nix run .#cmrnas -- --ask-become-pass
 #
 # Prerequisites (one-time, in DSM, by the user):
-#   - SSH enabled (Control Panel > Terminal & SNMP) and an administrators-group account
-#     to connect as (set `ansible_user` below), with ~/.ssh/thomas-local_key's public key
-#     in that account's ~/.ssh/authorized_keys (`ssh-copy-id` works; DSM needs the home
-#     directory and ~/.ssh to be mode 700/755 and authorized_keys 600).
+#   - SSH enabled (Control Panel > Terminal & SNMP); the "ansible" DSM account (already
+#     in the administrators group) with the public half of its own key,
+#     ~/.ssh/ansible_key.pub (create it with
+#     `ssh-keygen -t ed25519 -f ~/.ssh/ansible_key -C "ansible (nixible)"`), in
+#     /var/services/homes/ansible/.ssh/authorized_keys. DSM ignores the key unless the
+#     home directory is not group/world-writable (755), ~/.ssh is 700 and
+#     authorized_keys is 600, all owned by ansible.
+#   - The "ansible" account's DSM password for sudo (`--ask-become-pass`), unless a
+#     NOPASSWD drop-in is added under /etc/sudoers.d (DSM updates can reset it).
 #
 # Layout follows the other Container Manager projects: /volume1/docker/<name>/compose.yaml.
 { pkgs, ... }:
@@ -30,6 +35,11 @@ let
   # host network + pid host so the exporter sees the real host; no bridge network is
   # created (Docker's default pools overlap the home 172.16.0.0/12 ranges, which must
   # stay reachable through the IPsec tunnel).
+  # NOTE: this text is passed to Ansible's `raw` module, which splits its arguments with
+  # shell-style quoting. Do not put apostrophes or unbalanced quotes inside it (including
+  # in YAML comments), or the playbook fails to parse. The rootfs mount has no :rslave
+  # propagation flag on purpose: the DSM root is a private mount, so Docker refuses to
+  # start the container with it; the default recursive bind still exposes /volume1.
   composeFile = ''
     services:
       node-exporter:
@@ -41,9 +51,6 @@ let
         command:
           - --path.rootfs=/host
           - --web.listen-address=192.168.0.11:9100
-        # No ":rslave" propagation flag: DSM's / is a private mount, so Docker refuses
-        # to start the container ("path / is mounted on / but it is not a shared or
-        # slave mount"). The default recursive bind still exposes /volume1 etc.
         volumes:
           - /:/host:ro
 
@@ -63,8 +70,16 @@ in
           # Reached directly over the CMR LAN (IPsec tunnel from home).
           ansible_host = "192.168.0.11";
           ansible_connection = "ssh";
-          # An administrators-group DSM account the user has set up for SSH key login.
-          ansible_user = "thomas-local";
+          # The existing "ansible" DSM account (uid 1034, administrators group, home
+          # /var/services/homes/ansible), same user every other nixable host uses.
+          # It authenticates with its OWN key pair (~/.ssh/ansible_key), not the
+          # thomas-local key that the other nixable hosts still borrow (common/default.nix):
+          # keys are not shared between users. `just deploy-ssh-key` is NOT used for DSM:
+          # it creates users with useradd and writes under /home, neither of which fits DSM.
+          ansible_user = "ansible";
+          ansible_private_key_file = "~/.ssh/ansible_key";
+          # Offer only that key (not whatever else the agent holds).
+          ansible_ssh_common_args = "-o IdentitiesOnly=yes";
         };
       };
       vars = common.vars // {

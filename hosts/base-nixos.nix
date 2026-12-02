@@ -29,6 +29,7 @@
     ../modules/users/default.nix
     ../modules/packages-nixos/default.nix
     ../modules/services/default.nix
+    ../modules/security/hardening.nix
   ];
 
   # Integrated Home Manager: activates as part of `nixos-rebuild switch`, so it

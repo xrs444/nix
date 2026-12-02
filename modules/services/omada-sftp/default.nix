@@ -1,4 +1,4 @@
-# Summary: NixOS module for vsftpd FTP server, configures per-host FTP service with secure defaults.
+# Summary: NixOS module for SFTP-only Omada controller backups, per-host config in <hostname>.nix.
 {
   hostname,
   lib,
