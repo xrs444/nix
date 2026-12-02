@@ -29,6 +29,11 @@
     "/var/lib/acme"
     "/var/lib/samba"
     "/var/lib/github-runner"
+    "/var/lib/tailscale"
+    # This host's sops-nix age identity (base-nixos.nix: sops.age.keyFile). Every
+    # secret xsvr1 decrypts depends on it; recoverable only by minting a new key
+    # and re-running `sops updatekeys`, so keep a copy.
+    "/etc/ssh/sops-age-key.txt"
     "/etc/ssh/ssh_host_ed25519_key"
     "/etc/ssh/ssh_host_ed25519_key.pub"
     "/etc/ssh/ssh_host_rsa_key"
