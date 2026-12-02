@@ -24,6 +24,13 @@
   # (sanoid-snapshotted, syncoid-replicated to xsvr2). Kanidm's own 02:00
   # online backups are mirrored, not the live DB, so the copy is consistent.
   # syncoid's SSH key is not listed: it comes from sops and is re-installed on boot.
+  # xsvr1 is also the receiving end for hosts without a local ZFS pool; each
+  # client's SSH host public key is the only credential accepted (confined to
+  # its own directory). Get one with `ssh-keyscan -t ed25519 <host>.lan`.
+  services.stateBackup.receivers = {
+    xsvr2 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILqV1INQL4xXMLnypfJQrB/R/i+xl4UR4dWdYTa8Ghae";
+  };
+
   services.stateBackup.paths = [
     "/var/lib/kanidm/backups"
     "/var/lib/acme"

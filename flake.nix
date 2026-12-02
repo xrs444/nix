@@ -90,6 +90,7 @@
             "github-runner"
             "auto-upgrade"
             "state-backup"
+            "state-backup-target"
           ];
         };
         xsvr2 = {
@@ -109,6 +110,7 @@
             "tailscale-package"
             "monitoring-client"
             "auto-upgrade"
+            "state-backup"
           ];
         };
         xsvr3 = {

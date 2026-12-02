@@ -20,6 +20,26 @@
 
   # Add other heavy modules here as needed
 
+  # Non-rebuildable state on xsvr2's root disk, pushed to xsvr1's ZFS
+  # systembackups dataset (not xsvr2's own pool: that dataset is a syncoid
+  # receive target and would be rolled back). Kanidm's online backups are
+  # mirrored rather than the live replica DB. Listing from `du -sh /var/lib/*`
+  # on 2026-12-02; rancher/containers/comin/libvirt are rebuildable.
+  services.stateBackup = {
+    remote.host = "xsvr1.lan";
+    paths = [
+      "/var/lib/kanidm/backups"
+      "/var/lib/samba"
+      "/var/lib/tailscale"
+      "/var/lib/acme"
+      "/etc/ssh/sops-age-key.txt"
+      "/etc/ssh/ssh_host_ed25519_key"
+      "/etc/ssh/ssh_host_ed25519_key.pub"
+      "/etc/ssh/ssh_host_rsa_key"
+      "/etc/ssh/ssh_host_rsa_key.pub"
+    ];
+  };
+
   networking.hostName = hostname;
   networking.hostId = "8f9996ca";
   networking.useNetworkd = true;
