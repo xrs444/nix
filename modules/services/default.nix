@@ -38,7 +38,7 @@
     ./tailscale
     ./talos
     ./tftpd
-    ./vsftpd
+    ./omada-sftp
     ./zfs
   ];
 }
