@@ -1,0 +1,93 @@
+name: Deploy (standby runner)
+
+# Emergency/manual deploy that runs on the standby runner (xdt1-t, label "standby") when the
+# regular runner on xsvr1 is down. NEVER triggered automatically — workflow_dispatch only, and
+# the standby runner is only registered under the "standby" label so the normal
+# [self-hosted, nixos, builder] workflows can't land on it.
+#
+# What it does: for each requested host, build the deploy-rs system profile, sign the closure
+# with the nix cache key (target hosts only trust that key and normally pull from xsvr1's cache,
+# which is down in this scenario), then run deploy-rs against that host.
+#
+# What it does NOT do: deploy xsvr1 itself (it is not a deploy-rs node; it self-deploys) or the
+# runner host (xdt1-t deploying itself would cut its own job off). Recover xsvr1 by hand.
+#
+# Requires xdt1-t to be powered on and its standby runner online.
+
+on:
+  workflow_dispatch:
+    inputs:
+      hosts:
+        description: "Hosts to deploy, space or comma separated (e.g. 'xsvr2 xsvr3'). NOT xsvr1 / xdt1-t."
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-standby
+  cancel-in-progress: false
+
+env:
+  NIX_CONFIG: "accept-flake-config = true"
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, nixos, standby]
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Validate host list
+        id: hosts
+        env:
+          INPUT_HOSTS: ${{ inputs.hosts }}
+        run: |
+          set -euo pipefail
+          HOSTS=()
+          for h in ${INPUT_HOSTS//,/ }; do
+            [[ "$h" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "::error::invalid host name: $h"; exit 1; }
+            case "$h" in
+              xsvr1) echo "::error::xsvr1 is not a deploy-rs node (self-deploys); recover it manually"; exit 1 ;;
+              xdt1-t) echo "::error::xdt1-t is this runner; it cannot deploy itself"; exit 1 ;;
+            esac
+            HOSTS+=("$h")
+          done
+          [[ ${#HOSTS[@]} -gt 0 ]] || { echo "::error::no hosts given"; exit 1; }
+          # Every requested host must be a real deploy-rs node.
+          NODES=$(nix eval --json ".#deploy.nodes" --apply builtins.attrNames)
+          for h in "${HOSTS[@]}"; do
+            echo "$NODES" | jq -e --arg h "$h" 'index($h)' >/dev/null \
+              || { echo "::error::$h is not a deploy-rs node"; exit 1; }
+          done
+          echo "list=${HOSTS[*]}" >> "$GITHUB_OUTPUT"
+          echo "Deploying: ${HOSTS[*]}"
+
+      - name: Build deploy-rs
+        run: nix build --no-link ".#deploy-rs"
+
+      - name: Build, sign and deploy
+        env:
+          HOST_LIST: ${{ steps.hosts.outputs.list }}
+        run: |
+          set -uo pipefail
+          FAILED=()
+          for host in $HOST_LIST; do
+            echo "::group::$host"
+            # Same attribute deploy-rs deploys (see deploy.yml).
+            if ! path=$(nix build --no-link --print-out-paths ".#deploy.nodes.$host.profiles.system.path"); then
+              echo "::error::build failed for $host"; FAILED+=("$host"); echo "::endgroup::"; continue
+            fi
+            # Sign the whole closure so the target accepts it even though xsvr1's cache is down.
+            nix store sign --key-file /run/secrets/nixcache_signing_key --recursive "$path" \
+              || { echo "::error::signing failed for $host"; FAILED+=("$host"); echo "::endgroup::"; continue; }
+            if timeout 60m nix run ".#deploy-rs" -- --skip-checks ".#$host"; then
+              echo "$host: deployed"
+            else
+              echo "::error::deploy failed for $host"; FAILED+=("$host")
+            fi
+            echo "::endgroup::"
+          done
+          if [[ ${#FAILED[@]} -gt 0 ]]; then
+            echo "::error::failed hosts: ${FAILED[*]}"
+            exit 1
+          fi
