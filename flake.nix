@@ -101,7 +101,6 @@
           generateManCache = true;
           roles = [
             "kvm"
-            "samba"
             "zfs"
             "zfs-replication-target"
             "iprouting"
@@ -122,7 +121,6 @@
           desktop = "xfce";
           roles = [
             "kvm"
-            "samba"
             "iprouting"
             "talos"
             "letsencrypt-host"
@@ -139,7 +137,6 @@
           desktop = "xfce";
           roles = [
             "kvm"
-            "samba"
             "iprouting"
             "talos"
             "letsencrypt-host"
