@@ -39,7 +39,9 @@ jobs:
           # vulnix from the flake's own pinned nixpkgs. Its NVD cache lives in
           # ~/.cache/vulnix on the runner, so only the first run pulls the
           # full feed.
-          VULNIX=$(nix build --no-link --print-out-paths --inputs-from . nixpkgs#vulnix)/bin/vulnix
+          # ^out: the package has several outputs (out, man) and --print-out-paths
+          # would otherwise print all of them, corrupting the path.
+          VULNIX=$(nix build --no-link --print-out-paths --inputs-from . 'nixpkgs#vulnix^out')/bin/vulnix
 
           SUMMARY=""
           TOTAL_PKGS=0
