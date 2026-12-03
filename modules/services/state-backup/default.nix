@@ -116,6 +116,8 @@ in
   config = lib.mkMerge [
     (lib.mkIf isClient (
       let
+        # NB: the remote destination must be exactly "." -- rrsync 3.5 rejects "./"
+        # and "/" with "unsafe arg" (verified against the real binary on xsvr1).
         rsyncOne =
           if cfg.remote == null then
             ''${pkgs.rsync}/bin/rsync -aHAXR --delete "$p" ${lib.escapeShellArg cfg.destination}/''
@@ -123,7 +125,7 @@ in
             ''
               ${pkgs.rsync}/bin/rsync -rlptDR --delete \
                 -e "${pkgs.openssh}/bin/ssh -i ${cfg.remote.identityFile} -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=${knownHosts} -o ConnectTimeout=15" \
-                "$p" ${cfg.remote.user}@${cfg.remote.host}:./'';
+                "$p" ${cfg.remote.user}@${cfg.remote.host}:.'';
         script = pkgs.writeShellScript "state-backup" ''
           set -u
           ${
