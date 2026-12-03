@@ -6,6 +6,9 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+  # Weekly full-history pass, so new rules also catch old commits.
+  schedule:
+    - cron: '41 5 * * MON'
 
 permissions:
   contents: read

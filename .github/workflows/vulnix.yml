@@ -14,6 +14,7 @@ on:
 env:
   NIX_CONFIG: "accept-flake-config = true"
   APPRISE_URL: https://apprise.xrs444.net/notify/apprise
+  WINDMILL_URL: https://windmill.xrs444.net/api/w/xrs444/jobs/run_wait_result/p/f/sre/vulnix-kanban
 
 concurrency:
   group: vulnix-scan
@@ -127,3 +128,36 @@ jobs:
             '{title: $t, body: $b, type: $ty, tag: "alerts"}' \
           | curl -f --show-error --http1.1 --max-time 10 -X POST "$APPRISE_URL" \
               -H "Content-Type: application/json" -d @- || true
+
+      # One card per package with a CVE >= CARD_MIN_CVSS on the Hermes-T `ops`
+      # board, via the Windmill script f/sre/vulnix-kanban (flux repo).
+      # Needs the WINDMILL_VULNIX_TOKEN repo secret; skipped without it.
+      - name: Feed Hermes-T kanban
+        if: steps.scan.outcome == 'success'
+        env:
+          WINDMILL_TOKEN: ${{ secrets.WINDMILL_VULNIX_TOKEN }}
+          CARD_MIN_CVSS: "9"
+          SCAN_ERRORS: ${{ steps.scan.outputs.errors }}
+        run: |
+          set -uo pipefail
+          if [ -z "$WINDMILL_TOKEN" ]; then
+            echo "::warning::WINDMILL_VULNIX_TOKEN not set; no kanban cards written"
+            exit 0
+          fi
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          # complete=false (some host failed) stops the script archiving cards
+          # for packages that were merely not scanned.
+          COMPLETE=false
+          [ "$SCAN_ERRORS" = "0" ] && COMPLETE=true
+          if ! jq -n --argjson min "$CARD_MIN_CVSS" -f .github/scripts/vulnix-cards.jq vulnix-results/*.json \
+              | jq --arg url "$RUN_URL" --argjson complete "$COMPLETE" \
+                  '{findings: ., run_url: $url, complete: $complete}' \
+              | curl -f --show-error --silent --http1.1 --max-time 600 -X POST "$WINDMILL_URL" \
+                  -H "Authorization: Bearer $WINDMILL_TOKEN" \
+                  -H "Content-Type: application/json" -d @-; then
+            jq -n --arg b "Scan finished but kanban cards were not written. $RUN_URL" \
+              '{title: "Vulnix: kanban feed failed", body: $b, type: "failure", tag: "alerts"}' \
+            | curl -f --show-error --http1.1 --max-time 10 -X POST "$APPRISE_URL" \
+                -H "Content-Type: application/json" -d @- || true
+            exit 1
+          fi
