@@ -20,6 +20,11 @@
   ];
 
   networking.hostName = "xcomm1";
+
+  # Nothing unique on root beyond the host identity (sops age key, SSH host
+  # keys), which the module adds; pushed to xsvr1. Persistent timer, so a
+  # sleeping/offline workstation just catches up on the next boot.
+  services.stateBackup.remote.host = "xsvr1.lan";
   nixpkgs.config.allowUnfree = true;
 
   # Open monitoring exporter ports on the WiFi interface (xcomm1 uses wlp6s0, not bond0)

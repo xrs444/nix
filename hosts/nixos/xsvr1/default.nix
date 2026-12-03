@@ -29,6 +29,12 @@
   # its own directory). Get one with `ssh-keyscan -t ed25519 <host>.lan`.
   services.stateBackup.receivers = {
     xsvr2 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILqV1INQL4xXMLnypfJQrB/R/i+xl4UR4dWdYTa8Ghae";
+    xsvr3 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE3iLniG9niDNFxK3Z3INcwqc6N6R1+2v/PfD88klFAX";
+    xsvr4 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOFLFK7JqbleQCC1PbsCISLZtkG5Bf1uLY1SRfjIz+K8";
+    xidm1 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM0xL67aVSeg+E+jyzgzz0uMekVBjDAOzR+Z/l2B45RU";
+    xpbx1 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKU5QhMkhCUP+JtK213THNUByJDMKPta6bLiEA4zDMsU";
+    xts1 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAJ61+bV3g7btEe0V4O5/a3GScuQYGaeAWHPFM6Yx5Dz";
+    xcomm1 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEyOY7Lv43MdDsIuOIsGaEPusSYIe076UG2gDEFsJvuG";
   };
 
   services.stateBackup.paths = [

@@ -127,6 +127,7 @@
             "tailscale-package"
             "monitoring-client"
             "auto-upgrade"
+            "state-backup"
           ];
         };
         xsvr4 = {
@@ -143,6 +144,7 @@
             "tailscale-package"
             "monitoring-client"
             "auto-upgrade"
+            "state-backup"
           ];
         };
         xts1 = {
@@ -154,6 +156,7 @@
             "letsencrypt-host"
             "monitoring-client"
             "auto-upgrade"
+            "state-backup"
           ];
         };
         xidm1 = {
@@ -165,6 +168,7 @@
             "kanidm-replica"
             "letsencrypt-host"
             "monitoring-client"
+            "state-backup"
             # Deliberately no "auto-upgrade": this is a 1.9GB-RAM/SD-card ARM
             # SBC. Its local auto-upgrade timer evaluating the full ~18-host
             # flake plus occasionally falling back to local compilation (not
@@ -182,6 +186,7 @@
           roles = [
             "letsencrypt-host"
             "monitoring-client"
+            "state-backup"
           ];
         };
         xdt1-t = {
@@ -233,6 +238,7 @@
             "monitoring-client"
             "letsencrypt-host"
             "auto-upgrade"
+            "state-backup"
           ];
         };
         xlt1-t-vnixos = {

@@ -15,6 +15,13 @@
     ../../common
   ];
 
+  # Non-rebuildable root-disk state, pushed to xsvr1 (host identity is added by
+  # the module; comin/promtail dirs are rebuildable).
+  services.stateBackup = {
+    remote.host = "xsvr1.lan";
+    paths = [ "/var/lib/acme" ];
+  };
+
   networking.hostName = hostname;
 
   # Bootloader configuration for Raspberry Pi

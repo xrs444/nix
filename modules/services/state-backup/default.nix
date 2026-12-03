@@ -60,6 +60,21 @@ in
       description = "Absolute paths to mirror. Missing paths are skipped with a warning.";
     };
 
+    includeHostIdentity = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Also mirror the host's sops age key and SSH host keys (every NixOS host has them; the age key is its secrets-decryption identity, base-nixos.nix).";
+    };
+
+    exclude = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [
+        "msg.sock"
+        "winbindd_privileged"
+      ];
+      description = "rsync --exclude patterns (live sockets/pipes under Samba's state dir that rsync can't copy and logs noisily about).";
+    };
+
     mountPoint = lib.mkOption {
       type = lib.types.str;
       default = "/zfs/systembackups";
@@ -116,14 +131,24 @@ in
   config = lib.mkMerge [
     (lib.mkIf isClient (
       let
+        identityPaths = [
+          "/etc/ssh/sops-age-key.txt"
+          "/etc/ssh/ssh_host_ed25519_key"
+          "/etc/ssh/ssh_host_ed25519_key.pub"
+          "/etc/ssh/ssh_host_rsa_key"
+          "/etc/ssh/ssh_host_rsa_key.pub"
+        ];
+        allPaths = lib.unique (cfg.paths ++ lib.optionals cfg.includeHostIdentity identityPaths);
+        excludes = lib.concatMapStringsSep " " (e: "--exclude=${lib.escapeShellArg e}") cfg.exclude;
+
         # NB: the remote destination must be exactly "." -- rrsync 3.5 rejects "./"
         # and "/" with "unsafe arg" (verified against the real binary on xsvr1).
         rsyncOne =
           if cfg.remote == null then
-            ''${pkgs.rsync}/bin/rsync -aHAXR --delete "$p" ${lib.escapeShellArg cfg.destination}/''
+            ''${pkgs.rsync}/bin/rsync -aHAXR --delete ${excludes} "$p" ${lib.escapeShellArg cfg.destination}/''
           else
             ''
-              ${pkgs.rsync}/bin/rsync -rlptDR --delete \
+              ${pkgs.rsync}/bin/rsync -rlptDR --delete ${excludes} \
                 -e "${pkgs.openssh}/bin/ssh -i ${cfg.remote.identityFile} -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=${knownHosts} -o ConnectTimeout=15" \
                 "$p" ${cfg.remote.user}@${cfg.remote.host}:.'';
         script = pkgs.writeShellScript "state-backup" ''
@@ -138,7 +163,7 @@ in
               ""
           }
           rc=0
-          for p in ${lib.escapeShellArgs cfg.paths}; do
+          for p in ${lib.escapeShellArgs allPaths}; do
             if [ ! -e "$p" ]; then
               echo "state-backup: $p does not exist, skipping" >&2
               continue

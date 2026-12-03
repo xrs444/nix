@@ -15,6 +15,17 @@
     ../../common
   ];
 
+  # Non-rebuildable root-disk state, pushed to xsvr1 (host identity is added by
+  # the module). Kanidm's own online backups are mirrored, not the live replica DB.
+  services.stateBackup = {
+    remote.host = "xsvr1.lan";
+    paths = [
+      "/var/lib/kanidm/backups"
+      "/var/lib/tailscale"
+      "/var/lib/acme"
+    ];
+  };
+
   networking.hostName = hostname;
 
   nixpkgs.config.allowUnfree = true;

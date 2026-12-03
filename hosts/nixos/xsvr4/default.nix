@@ -30,6 +30,17 @@
     ];
   };
 
+  # Non-rebuildable root-disk state, pushed to xsvr1 (host identity is added by
+  # the module). The Talos VM disk is rebuildable.
+  services.stateBackup = {
+    remote.host = "xsvr1.lan";
+    paths = [
+      "/var/lib/samba"
+      "/var/lib/tailscale"
+      "/var/lib/acme"
+    ];
+  };
+
   networking.hostName = hostname;
   nixpkgs.config.allowUnfree = true;
 
