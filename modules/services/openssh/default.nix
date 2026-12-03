@@ -7,6 +7,9 @@
     openFirewall = true;
     settings = {
       PasswordAuthentication = false;
+      # Defaults to true, which leaves a PAM password path open over SSH even
+      # with PasswordAuthentication off. Keys only.
+      KbdInteractiveAuthentication = false;
       PermitRootLogin = "no";
     };
   };
