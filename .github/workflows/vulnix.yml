@@ -54,8 +54,10 @@ jobs:
               continue
             fi
             # -C: runtime closure only (what is actually deployed), not build deps.
-            "$VULNIX" -C --json -w .github/vulnix-whitelist.toml "$TOP" > "$OUT/$host.json"
-            RC=$?
+            # "|| RC=$?" because the step shell is "bash -e" and vulnix exits
+            # non-zero when it finds anything.
+            RC=0
+            "$VULNIX" -C --json -w .github/vulnix-whitelist.toml "$TOP" > "$OUT/$host.json" || RC=$?
             # vulnix: 0 = clean, 2 = vulnerable, 3 = only whitelisted findings.
             case $RC in
               0|2|3) ;;
