@@ -279,6 +279,7 @@ in
       kustomize
       kubeconform
       pre-commit
+      gitleaks
       hugo
       openjdk
       ruby
