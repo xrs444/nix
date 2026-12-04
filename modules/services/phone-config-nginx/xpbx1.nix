@@ -11,6 +11,32 @@
   lib,
   ...
 }:
+let
+  # Every extension on the PBX (keep in sync with modules/services/asterisk/pjsip.nix).
+  # Feeds the Sangoma P315 contacts file below; the Polycom directory is separate.
+  directoryEntries = [
+    { ext = "801"; first = "Home"; last = "Assistant"; }
+    { ext = "810"; first = "RF"; last = "Cabinet"; }
+    { ext = "811"; first = "Greyson's"; last = "Room"; }
+    { ext = "812"; first = "Rowan's"; last = "Room"; }
+    { ext = "813"; first = "Garage"; last = ""; }
+    { ext = "814"; first = "Rack"; last = ""; }
+    { ext = "815"; first = "Thomas'"; last = "Desk"; }
+    { ext = "816"; first = "Samantha's"; last = "Desk"; }
+    { ext = "817"; first = "xstarfish"; last = "Conference"; }
+    { ext = "818"; first = "Master"; last = "Bedroom"; }
+  ];
+
+  # Sangoma contacts file format (docs: "Phones - Contacts"): <phonebooks><contacts
+  # group_name id><contact first_name last_name contact_type account_id>. Both
+  # first_name and last_name are given even when blank, per Sangoma's sorting note.
+  sangomaContact = e: ''
+    <contact id="${e.ext}" first_name="${e.first}" last_name="${e.last}" contact_type="sip" account_id="${e.ext}">
+      <actions>
+        <action id="primary" dial="${e.ext}" label="Extension" name="${lib.concatStringsSep " " (lib.filter (s: s != "") [ e.first e.last ])}" />
+      </actions>
+    </contact>'';
+in
 {
   # Grandstream HT802 (2-port ATA): exts 815 (Thomas' Desk) + 816 (Samantha's Desk)
   # MAC: EC:74:D7:22:C9:11 → cfgec74d722c911.xml
@@ -133,51 +159,15 @@
   # Filename: <mac-lowercase-no-colons>.cfg
   # Placeholder filenames (MAC_P315_8xx) will be renamed once actual MACs are known.
 
-  # Internal extension phonebook — Sangoma P315 phones fetch this via HTTPS
+  # Sangoma P315 contacts file: every PBX extension (directoryEntries above). The
+  # phones are pointed at it by `<contacts url=... />` in their own .cfg.
   environment.etc."tftp/phonebook.xml".text = ''
     <?xml version="1.0" encoding="UTF-8"?>
-    <phonebook>
-      <item>
-        <display_name>Home Assistant</display_name>
-        <number>801</number>
-      </item>
-      <item>
-        <display_name>RF Cabinet</display_name>
-        <number>810</number>
-      </item>
-      <item>
-        <display_name>Greyson's Room</display_name>
-        <number>811</number>
-      </item>
-      <item>
-        <display_name>Rowan's Room</display_name>
-        <number>812</number>
-      </item>
-      <item>
-        <display_name>Garage</display_name>
-        <number>813</number>
-      </item>
-      <item>
-        <display_name>Rack</display_name>
-        <number>814</number>
-      </item>
-      <item>
-        <display_name>Thomas' Desk</display_name>
-        <number>815</number>
-      </item>
-      <item>
-        <display_name>Samantha's Desk</display_name>
-        <number>816</number>
-      </item>
-      <item>
-        <display_name>xstarfish Conference</display_name>
-        <number>817</number>
-      </item>
-      <item>
-        <display_name>Master Bedroom</display_name>
-        <number>818</number>
-      </item>
-    </phonebook>
+    <phonebooks>
+      <contacts group_name="PBX Directory" id="0">
+    ${lib.concatMapStringsSep "\n" sangomaContact directoryEntries}
+      </contacts>
+    </phonebooks>
   '';
 
   # Polycom global directory — SoundStation IP 7000 auto-fetches this at boot
@@ -245,9 +235,7 @@
             <host_primary server="172.18.6.1" port="5060" transport="udp" reregister="300" />
           </account>
         </accounts>
-        <contacts>
-          <phonebook url="https://xpbx1.xrs444.net/phonebook.xml" />
-        </contacts>
+        <contacts url="https://xpbx1.xrs444.net/phonebook.xml" id="internal" />
       </config>
     '';
   };
@@ -268,9 +256,7 @@
             <host_primary server="172.18.6.1" port="5060" transport="udp" reregister="300" />
           </account>
         </accounts>
-        <contacts>
-          <phonebook url="https://xpbx1.xrs444.net/phonebook.xml" />
-        </contacts>
+        <contacts url="https://xpbx1.xrs444.net/phonebook.xml" id="internal" />
       </config>
     '';
   };
@@ -291,9 +277,7 @@
             <host_primary server="172.18.6.1" port="5060" transport="udp" reregister="300" />
           </account>
         </accounts>
-        <contacts>
-          <phonebook url="https://xpbx1.xrs444.net/phonebook.xml" />
-        </contacts>
+        <contacts url="https://xpbx1.xrs444.net/phonebook.xml" id="internal" />
       </config>
     '';
   };
@@ -314,9 +298,7 @@
             <host_primary server="172.18.6.1" port="5060" transport="udp" reregister="300" />
           </account>
         </accounts>
-        <contacts>
-          <phonebook url="https://xpbx1.xrs444.net/phonebook.xml" />
-        </contacts>
+        <contacts url="https://xpbx1.xrs444.net/phonebook.xml" id="internal" />
       </config>
     '';
   };
@@ -337,9 +319,7 @@
             <host_primary server="172.18.6.1" port="5060" transport="udp" reregister="300" />
           </account>
         </accounts>
-        <contacts>
-          <phonebook url="https://xpbx1.xrs444.net/phonebook.xml" />
-        </contacts>
+        <contacts url="https://xpbx1.xrs444.net/phonebook.xml" id="internal" />
       </config>
     '';
   };
