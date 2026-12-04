@@ -75,6 +75,10 @@
   # dns-forwarder is fully stateless (just a forwarding policy) -- no
   # persistent dir needed, same as node_exporter.
   dnsForwarderComposeDir = "/home/pi/.firewalla/run/docker/dns-forwarder";
+  # Firewalla's own per-VLAN dnsmasq includes this dir (conf-dir=); rendered
+  # from ./dnsmasq.nix, which is the source of truth for internal DNS.
+  dnsmasqLocalDir = "/home/pi/.firewalla/config/dnsmasq_local";
+  dnsmasqConf = import ./dnsmasq.nix;
 in {
   collections = common.collections // {};
 
@@ -594,6 +598,30 @@ in {
           };
           changed_when = true;
           tags = ["dns-forwarder"];
+        }
+        {
+          name = "Deploy managed Firewalla dnsmasq records (xrs444.conf)";
+          "ansible.builtin.copy" = {
+            dest = "${dnsmasqLocalDir}/xrs444.conf";
+            owner = "pi";
+            group = "pi";
+            mode = "0664";
+            backup = true;
+            content = dnsmasqConf;
+          };
+          register = "dnsmasq_conf";
+          tags = ["dnsmasq"];
+        }
+        {
+          # dnsmasq only re-reads conf-dir on restart. This briefly drops DNS
+          # on every VLAN, so it only fires when the file actually changed.
+          name = "Restart Firewalla DNS (only if xrs444.conf changed)";
+          "ansible.builtin.systemd" = {
+            name = "firerouter_dns";
+            state = "restarted";
+          };
+          when = "dnsmasq_conf.changed";
+          tags = ["dnsmasq"];
         }
       ];
     }
