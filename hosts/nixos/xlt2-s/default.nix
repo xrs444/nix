@@ -12,6 +12,7 @@
     ./disks.nix
     ./shares.nix
     ./fonts.nix
+    ./apps.nix
     ../../common
   ];
 

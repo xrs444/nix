@@ -58,6 +58,14 @@
     # not this flake's package outputs.
     voxtype.url = "github:peteonrails/voxtype";
     voxtype.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Handy (cjpais/Handy) — offline speech-to-text. Not in nixpkgs; upstream
+    # ships its own flake (package + nixosModule), used on xlt2-s via
+    # hosts/nixos/xlt2-s/apps.nix. Follows nixpkgs so it builds against the
+    # same toolchain as the host (bun2nix follows too).
+    handy.url = "github:cjpais/Handy";
+    handy.inputs.nixpkgs.follows = "nixpkgs";
+    handy.inputs.bun2nix.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
