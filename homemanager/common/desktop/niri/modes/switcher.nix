@@ -19,7 +19,6 @@ let
       label = "Gaming";
       suspend = [
         "syncthing.service"
-        "voxtype.service"
         "sync-vikunja-tasks.timer"
       ];
     };

@@ -202,20 +202,8 @@ in {
             "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAqv4pyiFGSFn91VWEQ4o2buVrGxlFUsFakiNcMJysK thomas-local@xrs444.net"
           ];
         }
-        # Push-to-talk voice-to-text (voxtype.io) via Linuxbrew — xdt3-r is
-        # Bazzite (rpm-ostree, immutable base), not this flake's NixOS/HM
-        # tree, so it gets voxtype from Homebrew instead of nixpkgs, same
-        # as xlt1-t (see modules/packages-darwin/brew-packages.nix). Uses
-        # the peteonrails/voxtype tap's Formula, NOT the Cask — the Cask
-        # downloads a macOS-only .dmg and will not work on Linux. brew
-        # itself refuses to run as root, so these steps run as
-        # thomas-local via become_user, unlike the rest of this play.
-        # NOT YET VERIFIED end-to-end — xdt3-r was offline (gaming PC, not
-        # always powered on) when this was written, and voxtype has no
-        # prebuilt bottle on this third-party tap, so `brew install` below
-        # does a from-source cargo/cmake build (whisper.cpp + Rust
-        # bindgen), which can be slow and has more ways to fail than a
-        # bottled install. Re-run and check for errors once the host is up.
+        # Linuxbrew for thomas-local (brew refuses to run as root, so these
+        # steps use become_user). Originally added for voxtype, now removed.
         {
           name = "Check for Linuxbrew installation";
           stat.path = "/home/linuxbrew/.linuxbrew/bin/brew";
@@ -249,10 +237,6 @@ in {
             create = true;
           };
         }
-        # voxtype tap/install removed 2026-11-26: peteonrails/voxtype 0.6.3 fails to
-        # build (whisper-rs-sys bindgen size asserts, ~1h15m from-source on xdt2-g)
-        # and has no bottle. Re-add the tap + `brew install peteonrails/voxtype/voxtype`
-        # once the tap is patched.
         # xprn2 network printer (HP Color LaserJet Pro MFP M281cdw).
         # Driverless IPP Everywhere queue — Bazzite's base image ships CUPS,
         # so no PPD/hplip package layering is needed.

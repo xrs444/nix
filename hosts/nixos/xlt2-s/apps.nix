@@ -8,7 +8,7 @@
 
   # Handy: not in nixpkgs, built from upstream's flake. The module only adds a
   # uinput udev rule (group "input"); samantha is deliberately NOT added to the
-  # input group (see homemanager/users/samantha/default.nix voxtype comment).
+  # input group (it would let any process read every keystroke).
   programs.handy.enable = true;
 
   environment.systemPackages = [ pkgs.harper ];
