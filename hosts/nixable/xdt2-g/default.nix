@@ -61,6 +61,7 @@ in {
             "com.vysp3r.ProtonPlus"
             "com.github.Matoking.protontricks"
             "com.bitwarden.desktop"
+            "org.surge_synth_team.surge-xt"
           ];
         }
         # No screen lock / password prompt on wake (system-wide dconf defaults).
