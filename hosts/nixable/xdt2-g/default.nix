@@ -5,6 +5,22 @@ in {
   # Inherit common collections and extend with host-specific ones if needed
   collections = common.collections // {};
 
+  # Same fix as xdt3-r: Bazzite ships Python 3.15 only, and ansible-core 2.21.x
+  # modules crash on it at fact gathering (AttributeError: dataclasses has no
+  # attribute '_is_type'; ansible/ansible#87677). 2.22 is the first release
+  # supporting 3.15 but nixpkgs still packages 2.21.5. Drop this override once
+  # nixpkgs ships ansible-core >= 2.22 (keep in sync with xdt3-r).
+  ansiblePackage = pkgs.python3Packages.ansible-core.overridePythonAttrs (old: rec {
+    version = "2.22.0";
+    src = pkgs.fetchPypi {
+      pname = "ansible_core";
+      inherit version;
+      hash = "sha256-v1C0oM+pheMFhce6MBiX6nBQ0iTKSdKBbKsQ4zoWDhw=";
+    };
+    # nixpkgs patches target 2.21.x and may not apply to 2.22.
+    patches = [];
+  });
+
   # Inventory configuration for this host
   inventory = {
     all = {
