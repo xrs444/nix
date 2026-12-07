@@ -40,5 +40,5 @@
     fsType = "ext4";
   };
   boot.loader.systemd-boot.enable = lib.mkDefault true;
-  boot.loader.efi.canTouchEfiVariables = lib.mkDefault false;
+  boot.loader.efi.canTouchEfiVariables = false; # overrides common/boot.nix mkDefault true
 }

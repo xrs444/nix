@@ -15,9 +15,9 @@ lib.mkIf hasRole {
   services.adguardhome = {
     enable = true;
     mutableSettings = true;
-    host = "0.0.0.0";
-    port = 3000;
     settings = {
+      # Web UI (replaces the host/port options deprecated in NixOS 26.11).
+      http.address = "0.0.0.0:3000";
       dns = {
         bind_hosts = [ "0.0.0.0" ];
         port = 53;

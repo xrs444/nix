@@ -255,6 +255,9 @@ rec {
         minimalImage = true;
         hostRoles = hostConfig.roles or [ ];
         generateManCache = hostConfig.generateManCache or false;
+        # Module-arg defaults (`enableHomeManager ? true` in base-nixos.nix) are
+        # never used by the module system, so every arg must be provided.
+        enableHomeManager = false;
       };
       modules = modulesList;
     };
