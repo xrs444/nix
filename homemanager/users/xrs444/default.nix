@@ -214,6 +214,8 @@ in
   ] ++ [
     ./shell/tmux.nix
     ./shell/fish.nix
+    # Secondary interactive shell; fish remains the login shell (users.users.xrs444.shell).
+    ./shell/nushell.nix
   ] ++ lib.optionals isXdt1t [
     ./apps/obs.nix
     ./apps/rip.nix

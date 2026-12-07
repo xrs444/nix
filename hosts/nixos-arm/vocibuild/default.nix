@@ -79,7 +79,7 @@
   environment.systemPackages = with pkgs; [
     tmux
     htop
-    nix-output-monitor
+    # nix-output-monitor now comes from modules/packages-common
   ];
 
   nixpkgs.config.allowUnfree = true;
