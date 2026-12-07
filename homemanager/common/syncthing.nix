@@ -25,7 +25,7 @@ let
       # data there yet, so no matching requirement) carried over unchanged
       # from the prior host-level syncthing.nix.
       folderPath =
-        if pkgs.stdenv.isDarwin then
+        if pkgs.stdenv.hostPlatform.isDarwin then
           "/Users/${username}/Documents/Obsidian/${username}"
         else
           "/home/${username}/Documents/obsidian";

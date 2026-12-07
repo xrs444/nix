@@ -5,9 +5,8 @@
     useNetworkd = true;
   };
 
-  # Termix (k8s pod on 172.20.3.0/24) was tripping fail2ban's maxretry=3 sshd
-  # jail while the routing issue to the main IP was being worked out.
-  services.fail2ban.ignoreIP = [ "172.20.3.0/24" ];
+  # Termix (k8s pod on 172.20.3.0/24) is exempt from fail2ban fleet-wide — see
+  # services.fail2ban.ignoreIP in modules/services/openssh/default.nix.
 
   # Same Termix source as above: its host-status poll opens and closes a TCP
   # connection to :22 every ~65s without authenticating (confirmed via

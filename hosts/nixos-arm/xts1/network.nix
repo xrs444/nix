@@ -32,7 +32,7 @@
   # through this VIP, including vocibuild's deploy and xts1's own deploy —
   # confirmed via journalctl: a "Connection refused" from CI at 2026-08-06
   # 22:40 MST landed inside a confirmed 22:08:47-22:48:46 ban of 172.20.1.10.
-  services.fail2ban.ignoreIP = [ "172.20.1.10" ];
+  # Now set fleet-wide: services.fail2ban.ignoreIP in modules/services/openssh/default.nix.
 
   # accept_ra=2: accept RAs even when all.forwarding=1 (set by tailscale exit-node role).
   # Without this, forwarding=1 causes the kernel to silently ignore RAs despite accept_ra=1.

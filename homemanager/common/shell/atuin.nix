@@ -2,7 +2,7 @@
 {
   programs.atuin = {
     enable = true;
-    enableFishIntegration = pkgs.stdenv.isLinux;
+    enableFishIntegration = pkgs.stdenv.hostPlatform.isLinux;
     enableZshIntegration = true;
     enableBashIntegration = true;
     package = pkgs.unstable.atuin;

@@ -17,13 +17,13 @@
     pkgs.nerd-fonts.hack
     pkgs.nerd-fonts.ubuntu
     pkgs.nerd-fonts.space-mono
-  ] ++ lib.optional (!pkgs.stdenv.isDarwin) pkgs.firefox;
+  ] ++ lib.optional (!pkgs.stdenv.hostPlatform.isDarwin) pkgs.firefox;
 
   fonts.fontconfig.enable = true;
 
   # Default browser (Linux only — macOS default-browser handling is separate,
   # since Apple doesn't allow setting it purely declaratively).
-  xdg.mimeApps = lib.mkIf (!pkgs.stdenv.isDarwin) {
+  xdg.mimeApps = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
     enable = true;
     defaultApplications = {
       "text/html" = "firefox.desktop";

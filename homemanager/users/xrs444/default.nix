@@ -20,7 +20,7 @@ in
 
   home.stateVersion = stateVersion;
   home.username = username;
-  home.homeDirectory = if pkgs.stdenv.isDarwin then "/Users/${username}" else "/home/${username}";
+  home.homeDirectory = if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${username}" else "/home/${username}";
 
   programs = {
     home-manager.enable = true;
@@ -36,7 +36,7 @@ in
       ignores = [ ".DS_Store" ];
     };
     # Fish configuration is managed by nix-darwin on macOS to prevent PATH issues
-    fish.enable = pkgs.stdenv.isLinux;
+    fish.enable = pkgs.stdenv.hostPlatform.isLinux;
     # SSH configuration — declares which key is offered for which host so
     # plain `ssh <host>` picks the right identity with no manual `-i` flag.
     # Key material itself is provisioned separately (sops-nix): NixOS via
@@ -85,7 +85,7 @@ in
           # modules/users/xrs444.nix (custom path, not the /run/secrets
           # default — a custom `path` fully replaces the default location).
           IdentityFile =
-            if pkgs.stdenv.isDarwin then "~/.ssh/xrs444_key" else "/home/xrs444/.ssh/xrs444_key";
+            if pkgs.stdenv.hostPlatform.isDarwin then "~/.ssh/xrs444_key" else "/home/xrs444/.ssh/xrs444_key";
           IdentitiesOnly = true;
         };
         # Reserved for explicit thomas-local@ invocations (automation/scripts).
@@ -94,7 +94,7 @@ in
           # See sops.secrets."thomas-local-ssh-key".path in modules/users/xrs444.nix —
           # was previously (incorrectly) pointing at the unused /run/secrets default.
           IdentityFile =
-            if pkgs.stdenv.isDarwin then "~/.ssh/thomas-local_key" else "/home/xrs444/.ssh/thomas-local_key";
+            if pkgs.stdenv.hostPlatform.isDarwin then "~/.ssh/thomas-local_key" else "/home/xrs444/.ssh/thomas-local_key";
           IdentitiesOnly = true;
         };
       }
@@ -103,7 +103,7 @@ in
       # /etc/ssh/id_builder is owner=builder mode=0600 (see
       # modules/services/remotebuilds/default.nix), unreadable by xrs444, and
       # ntnx/ansible-brocade/oci/pi/obs-key have no NixOS-side use at all.
-      // lib.optionalAttrs pkgs.stdenv.isDarwin {
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         # `xsvr1-builder` is a bare alias (not a real hostname), so a plain
         # `Host` pattern works fine for it — only the explicit
         # `builder@xsvr1.lan` form needs `Match ... user builder`.
@@ -291,7 +291,7 @@ in
       vja
       nodejs
     ]
-    ++ lib.optionals pkgs.stdenv.isLinux [
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     baobab
     vikunja-desktop
     # Obsidian is already installed via brew on darwin (packages-darwin/brew-packages.nix);
@@ -339,7 +339,7 @@ in
   # GUI app and the `openscad` CLI. See overlays/pkgs.nix's openscad-bosl2
   # entry for why this isn't wired up via OPENSCADPATH instead. Scoped to
   # Darwin + !isServer to match where openscad itself is installed above.
-  home.file."Documents/OpenSCAD/libraries/BOSL2" = lib.mkIf (pkgs.stdenv.isDarwin && !isServer) {
+  home.file."Documents/OpenSCAD/libraries/BOSL2" = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && !isServer) {
     source = "${pkgs.openscad-bosl2}/share/openscad/libraries/BOSL2";
   };
 
@@ -372,7 +372,7 @@ in
   home.activation.linkVjaToken = lib.mkIf (!isServer) (
     lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       $DRY_RUN_CMD ln -sfn ${
-        if pkgs.stdenv.isDarwin then
+        if pkgs.stdenv.hostPlatform.isDarwin then
           "/run/secrets/vikunja-api-token"
         else
           "/run/secrets/vikunja-api-token-xrs444"
@@ -418,23 +418,23 @@ in
   # expand $HOME in ProgramArguments, so the absolute path is rebuilt here
   # the same way home.homeDirectory is above rather than depending on
   # `config` (not in this module's function head).
-  launchd.agents.sync-vikunja-tasks = lib.mkIf (pkgs.stdenv.isDarwin && !isServer) {
+  launchd.agents.sync-vikunja-tasks = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && !isServer) {
     enable = true;
     config = {
       ProgramArguments = [
-        "${if pkgs.stdenv.isDarwin then "/Users/${username}" else "/home/${username}"}/.local/bin/sync-vikunja-tasks"
+        "${if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${username}" else "/home/${username}"}/.local/bin/sync-vikunja-tasks"
       ];
       StartInterval = 900;
       StandardOutPath = "${
-        if pkgs.stdenv.isDarwin then "/Users/${username}" else "/home/${username}"
+        if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${username}" else "/home/${username}"
       }/Library/Logs/sync-vikunja-tasks.log";
       StandardErrorPath = "${
-        if pkgs.stdenv.isDarwin then "/Users/${username}" else "/home/${username}"
+        if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${username}" else "/home/${username}"
       }/Library/Logs/sync-vikunja-tasks.log";
     };
   };
 
-  systemd.user.services.sync-vikunja-tasks = lib.mkIf pkgs.stdenv.isLinux {
+  systemd.user.services.sync-vikunja-tasks = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     Unit.Description = "Sync Vikunja HomeProd tasks into Obsidian vault";
     Service = {
       Type = "oneshot";
@@ -442,7 +442,7 @@ in
     };
   };
 
-  systemd.user.timers.sync-vikunja-tasks = lib.mkIf pkgs.stdenv.isLinux {
+  systemd.user.timers.sync-vikunja-tasks = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     Unit.Description = "Timer for sync-vikunja-tasks";
     Timer = {
       OnStartupSec = "2m";
@@ -484,7 +484,7 @@ in
     # On aarch64-darwin evaluating x86_64-linux targets the derivation isn't in
     # the local store, breaking nix flake check. Disable on Linux until the
     # catppuccin-starship x86_64-linux binary lands in a reachable cache.
-    starship.enable = pkgs.stdenv.isDarwin;
+    starship.enable = pkgs.stdenv.hostPlatform.isDarwin;
   };
 
   # VSCode reads .extensions-immutable.json using a single readlink() call, not realpath().
@@ -493,7 +493,7 @@ in
   # immutable protection and marks every nix-managed extension as obsolete at startup,
   # preventing them from loading. This activation script collapses each symlink to a direct
   # pointer so readlink() and realpath() agree.
-  home.activation.openrgbVirtualControllers = lib.mkIf pkgs.stdenv.isLinux (
+  home.activation.openrgbVirtualControllers = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       dest="$HOME/.config/OpenRGB/plugins/settings/virtual-controllers"
       $DRY_RUN_CMD mkdir -p "$dest"

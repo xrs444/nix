@@ -10,7 +10,7 @@
 
   config.environment.systemPackages =
     with pkgs;
-    lib.optionals stdenv.isLinux (
+    lib.optionals stdenv.hostPlatform.isLinux (
       [
         google-chrome
         beeper

@@ -1,5 +1,6 @@
 # Summary: Prometheus exporters configuration - node_exporter and zfs_exporter.
 {
+  config,
   hostname,
   hostRoles ? [ ],
   lib,
@@ -27,6 +28,9 @@ let
 
   hasBIND = false;
 
+  # fail2ban runs wherever modules/services/openssh is imported (every NixOS host).
+  hasFail2ban = config.services.fail2ban.enable;
+
   # Source addresses Prometheus scrapes arrive from: the Talos node subnet (pods are
   # masqueraded to node IPs). The Tailscale range is deliberately NOT allowed: tailnet
   # clients reach LAN subnets through the subnet route (advertised by xfw) WITHOUT being
@@ -49,6 +53,9 @@ let
   ]
   ++ lib.optionals hasLibvirt [
     9177 # libvirt_exporter (custom systemd service)
+  ]
+  ++ lib.optionals hasFail2ban [
+    9191 # fail2ban_exporter
   ]
   ++ lib.optionals hasBIND [
     9119 # bind_exporter
@@ -109,6 +116,17 @@ in
       # Oct 8). SMART data doesn't need minute-level freshness, so poll less.
       maxInterval = lib.mkDefault "300s";
       extraFlags = lib.mkDefault [ "--smartctl.rescan=1h" ];
+    };
+
+    # fail2ban exporter (f2b_up, f2b_jail_banned_current, f2b_jail_failed_total, ...).
+    # Since NixOS 26.11 it runs as a DynamicUser in the `fail2ban` group, which owns
+    # the (socket-activated) /run/fail2ban/fail2ban.sock — no permission tweaks needed.
+    # Reachability is limited by the scrapeCidrs rules below, like the others.
+    services.prometheus.exporters.fail2ban = lib.mkIf hasFail2ban {
+      enable = true;
+      port = 9191;
+      host = "0.0.0.0";
+      openFirewall = false;
     };
 
     # BIND DNS exporter - for DNS server monitoring

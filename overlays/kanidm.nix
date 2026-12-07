@@ -1,29 +1,30 @@
 { inputs, ... }:
-# Pin kanidm to a specific version from nixpkgs-unstable.
-# To upgrade: change pinnedVersion to the new attribute (e.g. "kanidm_1_12")
-# and verify before applying.
+# Pin kanidm to one explicit minor version for the whole fleet (servers, unix
+# clients, Darwin CLI).
 #
-# Note: kanidm_1_4 and kanidm_1_7 aliases are required — the upstream nixpkgs
-# kanidm module references pkgs.kanidm_1_4 as its default package value, so
-# removing them breaks flake evaluation even when services.kanidm.package is
-# overridden with mkForce.
+# Source: the *stable* nixpkgs input. Until NixOS 26.05 this came from
+# nixpkgs-unstable because stable's 1.12.0 had the broken replication-cert
+# issuer; 26.11 ships 1.12.2 (newer than the 1.12.1 the unstable pin last
+# resolved to), so the unstable dependency is gone and a nixpkgs-unstable lock
+# bump can no longer change the IdM version behind our backs.
+#
+# To upgrade: change pinnedVersion (e.g. "kanidm_1_13"). Kanidm forbids
+# skipping minor versions (https://kanidm.github.io/kanidm/stable/server_updates.html),
+# so step one minor at a time and roll replicas (xidm1, xsvr2) before xsvr1.
+#
+# The unversioned `kanidm` / `kanidmWithSecretProvisioning` attributes throw in
+# nixpkgs >= 26.11 ("use a versioned package") — they're redefined here because
+# modules/packages-common/kanidm uses pkgs.kanidm and the NixOS module's
+# package option defaults to it.
 let
   pinnedVersion = "kanidm_1_12";
 in
 (final: prev:
   let
-    pkgsUnstable = inputs.nixpkgs-unstable.legacyPackages.${final.stdenv.hostPlatform.system};
-    pinned = pkgsUnstable.${pinnedVersion};
+    pinned = prev.${pinnedVersion};
+    pinnedWithProvisioning = prev."kanidmWithSecretProvisioning_${prev.lib.removePrefix "kanidm_" pinnedVersion}";
   in
   {
     kanidm = pinned;
-    kanidm_1_4 = pinned;
-    kanidm_1_7 = pinned;
-    # The kanidm module references pkgs.kanidm_1_12 / kanidmWithSecretProvisioning_1_12
-    # by name. Without these, they resolve to the *stable* nixpkgs package (1.12.0,
-    # which has the broken replication-cert issuer) and the unstable pin is bypassed.
-    kanidm_1_12 = pinned;
-    kanidmWithSecretProvisioning_1_12 = pinned.override { enableSecretProvisioning = true; };
-    kanidmWithSecretProvisioning = pinned.override { enableSecretProvisioning = true; };
-    kanidm-provision = pkgsUnstable.kanidm-provision;
+    kanidmWithSecretProvisioning = pinnedWithProvisioning;
   })

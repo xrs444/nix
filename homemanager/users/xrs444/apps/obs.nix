@@ -1,5 +1,5 @@
 { lib, pkgs, ... }:
-lib.mkIf pkgs.stdenv.isLinux {
+lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   home.packages = [ pkgs.obs-cmd ];
 
   programs.obs-studio = {
@@ -6605,7 +6605,7 @@ Theme=com.obsproject.Catppuccin.Mocha
 
   # Always switch to NVENC, even if the profile was seeded before this change.
   # jim_nvenc = OBS NVENC H.264 encoder (works in OBS 30+, recognised as obs_nvenc_h264_tex alias).
-  home.activation.obsNvencEncoder = lib.mkIf pkgs.stdenv.isLinux (
+  home.activation.obsNvencEncoder = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
     lib.hm.dag.entryAfter [ "obsConfig" ] ''
       obs_ini="$HOME/.config/obs-studio/basic/profiles/Webcam_On/basic.ini"
       if [ -f "$obs_ini" ]; then
@@ -6619,7 +6619,7 @@ Theme=com.obsproject.Catppuccin.Mocha
   );
 
   # Always patch the monitoring device, even if the profile was seeded before this change.
-  home.activation.obsMonitoringDevice = lib.mkIf pkgs.stdenv.isLinux (
+  home.activation.obsMonitoringDevice = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
     lib.hm.dag.entryAfter [ "obsConfig" ] ''
       obs_ini="$HOME/.config/obs-studio/basic/profiles/Webcam_On/basic.ini"
       if [ -f "$obs_ini" ]; then

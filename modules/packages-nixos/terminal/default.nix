@@ -1,6 +1,6 @@
 # Summary: Linux-only complement to packages-common/terminal.
 # environment.sessionVariables isn't an option on nix-darwin, so this piece
-# is scoped to NixOS hosts only rather than conditioned on pkgs.stdenv.isLinux
+# is scoped to NixOS hosts only rather than conditioned on pkgs.stdenv.hostPlatform.isLinux
 # (deciding attribute structure from `pkgs` here would be circular, since this
 # flake derives `pkgs` from `config`).
 { lib, ... }:

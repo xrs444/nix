@@ -92,6 +92,13 @@ let
       forward_to = [prometheus.remote_write.home.receiver]
     }
 
+    // fail2ban_exporter on loopback (see services.prometheus.exporters.fail2ban below)
+    prometheus.scrape "fail2ban" {
+      targets    = [{"__address__" = "127.0.0.1:9191"}]
+      job_name   = "fail2ban"
+      forward_to = [prometheus.remote_write.home.receiver]
+    }
+
     prometheus.exporter.unix "host" {}
 
     prometheus.scrape "node" {
@@ -218,6 +225,15 @@ lib.mkIf hasRole {
   };
 
   environment.etc."alloy/config.alloy".text = alloyConfig;
+
+  # cmrpi1 has no monitoring-client role, so modules/services/monitoring/exporters.nix
+  # doesn't run here: expose the fail2ban exporter on loopback only and let Alloy
+  # scrape it and push home with the rest of the CMR metrics.
+  services.prometheus.exporters.fail2ban = lib.mkIf config.services.fail2ban.enable {
+    enable = true;
+    port = 9191;
+    host = "127.0.0.1";
+  };
 
   systemd.services.alloy = {
     # Needs the tunnel and DNS to push; Alloy buffers in its WAL while they are down.

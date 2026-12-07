@@ -3,7 +3,7 @@
 
 let
   kanidmServerUri = "https://idm.xrs444.net";
-  isDarwin = pkgs.stdenv.isDarwin;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   kanidmPackage = pkgs.kanidm;
 in
 

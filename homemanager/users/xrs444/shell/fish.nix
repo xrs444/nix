@@ -1,7 +1,7 @@
 { pkgs, ... }:
 {
   programs.fish = {
-    enable = pkgs.stdenv.isLinux;
+    enable = pkgs.stdenv.hostPlatform.isLinux;
 
     # Force XDG_RUNTIME_DIR to match the actual current user, not whatever
     # was inherited from a parent session (e.g. `sudo su - xrs444` from

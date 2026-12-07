@@ -28,7 +28,7 @@
   # that both are on the server VLAN (no more VIP ProxyJump hop needed). Kept as a
   # precaution against the same fail2ban-bans-the-deploy-hub failure mode documented
   # on xsvr1/2/3 and the old xts1/xts2 pair.
-  services.fail2ban.ignoreIP = [ "172.20.1.10" ];
+  # Now set fleet-wide: services.fail2ban.ignoreIP in modules/services/openssh/default.nix.
 
   # eth0 is on VLAN 20 (server-core), which is ULA-only (fd66:150f:7361:0014::/64,
   # see docs/ipv6-addressing.md) — there is no real internet-routable IPv6 behind it,

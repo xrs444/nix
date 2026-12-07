@@ -76,6 +76,11 @@
     options = "--delete-older-than 30d";
   };
 
+  # Delete build logs (/nix/var/log/nix/drvs) older than 30 days via a
+  # systemd-tmpfiles age rule (NixOS 26.11+; mtime-based, cleaned daily).
+  # Works with the Determinate Nix package because its pname stays "nix".
+  nix.buildLogRetention = lib.mkDefault "30d";
+
   # Automatically hard-link identical files in the store after each build
   nix.settings.auto-optimise-store = true;
 

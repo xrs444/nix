@@ -508,7 +508,7 @@ in
   # macOS: DMG containing a signed .app bundle (arm64); bundled libssl/libcrypto.
   # Linux: bare x86_64 ELF; GTK2 GUI via autoPatchelfHook.
   openrsat =
-    if final.stdenv.isDarwin then
+    if final.stdenv.hostPlatform.isDarwin then
       prev.stdenv.mkDerivation rec {
         pname = "openrsat";
         version = "0.4.386";

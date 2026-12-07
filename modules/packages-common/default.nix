@@ -26,7 +26,7 @@ in
       jq # JSON processor
       bind # DNS utilities (dig, host, nslookup)
       nix-output-monitor # nom / nom-build / nom-shell: readable nix build progress
-    ] ++ lib.optionals pkgs.stdenv.isLinux [
+    ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       traceroute # Network path tracing utility (macOS has built-in traceroute)
       smartmontools # SMART disk health monitoring (smartctl)
       usbutils # lsusb

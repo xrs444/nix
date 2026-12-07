@@ -32,6 +32,17 @@
     # lock itself out for an hour. bantime-increment still escalates for anyone
     # actually hammering the server (repeat bans within maxtime climb 10m -> ... -> 168h).
     bantime = "10m";
+    # Fleet-wide exemptions (previously copy-pasted per host):
+    #   172.20.3.0/24 — Talos nodes; Termix pods SSH in from here and were tripping
+    #                   the sshd jail on xsvr1-4.
+    #   172.20.1.10   — deploy hub (CI/deploy-rs source); bans of it left hosts stuck
+    #                   on old generations (xts1/xidm1, bug-510/524/527).
+    # Matters more from fail2ban 1.1.1 on: its sshd filter now also matches OpenSSH's
+    # `sshd-session` log lines, so it counts failures it used to miss.
+    ignoreIP = [
+      "172.20.3.0/24"
+      "172.20.1.10"
+    ];
     bantime-increment = {
       enable = true;
       multipliers = "1 2 4 8 16 32 64";
@@ -41,7 +52,8 @@
       enabled = true;
       filter = "sshd";
       maxretry = 10;
-      # Keep the default nftables ban action and append the Apprise notification.
+      # Keep the default ban action (iptables-multiport: the fleet uses the iptables
+      # firewall, networking.nftables.enable is off) and append the Apprise notification.
       # NixOS's ini generator drops this string in verbatim with no
       # auto-indentation, so the continuation line must be manually indented —
       # fail2ban's INI parser (Python configparser) treats an unindented
