@@ -16,7 +16,7 @@ Legend: **[BREAKS]** must change or the upgrade fails / something silently stops
 | # | Item | Severity | Where |
 |---|------|----------|-------|
 | 1 | lego 5: `--dns.disable-cp` no longer exists → every ACME renewal on xsvr1 fails | **[BREAKS]** | `modules/services/letsencrypt/default.nix:80` |
-| 2 | `pkexec` setuid wrapper is now opt-in → GParted elevation breaks | **[BREAKS]** | `hosts/nixos/xdt1-t/desktop.nix` (+ any host with gparted) |
+| 2 | `pkexec` setuid wrapper is now opt-in → GParted elevation breaks | **[BREAKS]** | desktop.nix of xdt1-t, xcomm1, xlt2-s, xsvr3, xsvr4 |
 | 3 | `programs.fuse` now opt-in → `borg mount` / `restic mount` restores break | **[BREAKS]** (restore path only) | borgbackup module, xsvr2 |
 | 4 | Flake inputs pinned to 26.05 branches | **[BREAKS]** | `flake.nix:28,32,34` |
 | 5 | New default SSH host key `ssh_host_mldsa44_ed25519_key` on every host | **[CHECK]** | openssh, state-backup, xsvr1/xsvr2 backup paths |
@@ -256,9 +256,9 @@ take a fresh snapshot before the switch.
 
 ### 5.2 `pkexec` opt-in  **[BREAKS]**
 
-`security.polkit.enablePkexecWrapper` is new and **off** by default. xdt1-t's GParted relies on
-pkexec (`desktop.nix` comments). Add `security.polkit.enablePkexecWrapper = true;` to
-`hosts/nixos/xdt1-t/desktop.nix` (and to any other host that installs gparted).
+`security.polkit.enablePkexecWrapper` is new and **off** by default. GParted elevates via pkexec
+and is installed in the `desktop.nix` of **xdt1-t, xcomm1, xlt2-s, xsvr3, xsvr4**. Add
+`security.polkit.enablePkexecWrapper = true;` to each (or once in a shared desktop module).
 
 ### 5.3 `programs.fuse` opt-in  **[BREAKS, restore path]**
 
