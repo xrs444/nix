@@ -473,18 +473,28 @@ xrs444 exists on xdt1-t, xlt1-t-vnixos (NixOS) and xlt1-t, xcog1 (Darwin). Login
 1. Single bump commit: §1 + §5.1 + §5.2 + §5.3 + §2.1 backup paths. Build every host:
    `nix flake check` and the `just` build-all recipe; fix eval errors (HM aliases, overlays).
 2. Second commit: §3.2 exporter + ignoreIP, §7 log retention, §8.1 bootvine, kanidm overlay changes.
-3. Pre-flight on hosts: AdGuard `schema_version` on cmrpi1; snapshot `/var/lib/acme` on xsvr1;
-   kanidm online backup is current (02:00 job).
-4. Deploy order:
-   1. **xlt1-t-vnixos** (VM canary, niri/greetd-less) → 2. **xcomm1** (greetd + bootvine test) →
-   3. **xsvr4, xsvr3** (LightDM + bootvine, iptables/fail2ban checks) → 4. **xdt1-t** (pkexec, NVIDIA)
-   → 5. **xlt2-s** (GNOME 51) → 6. **ARM**: xts1, xpbx1, vocibuild, cmrpi1 (AdGuard) →
-   7. **kanidm**: xidm1 → xsvr2 → **xsvr1 last** (kanidm primary, ACME issuer, nixcache, CI runner).
+3. Pre-flight on hosts: snapshot `/var/lib/acme` on xsvr1; kanidm online backup is current (02:00 job).
+4. Deploy order. **Offline, excluded from this rollout:** xlt1-t-vnixos, xdt1-t, cmrpi1. They take the
+   26.11 bump whenever they return (see "Deferred" below).
+   1. **xcomm1** (canary: greetd + bootvine test) → 2. **xsvr4, xsvr3** (LightDM + bootvine,
+   iptables/fail2ban checks) → 3. **xlt2-s** (GNOME 51, Handy / `systems-linux` input) →
+   4. **ARM**: xts1, xpbx1, vocibuild →
+   5. **kanidm**: xidm1 → xsvr2 → **xsvr1 last** (kanidm primary, ACME issuer, nixcache, CI runner).
    Reboot each x86 host once to see bootvine and the new boot entries.
 5. After xsvr1: force one ACME renewal (§5.1) and confirm pushes to xpbx1 / xsvr2 / xsvr3 / xidm1.
-6. Darwin (xlt1-t, xcog1) via `darwin-rebuild` after reading nix-darwin 26.11 notes.
+6. Darwin (xcog1, xlt1-t) via `darwin-rebuild` after reading nix-darwin 26.11 notes.
 7. Flux repo: add `:9191` scrape targets + fail2ban alert rules.
 8. 48h watch: fail2ban bans (sshd-session filter), ACME timers, kanidm replication, CI deploy runs.
+
+### Deferred: xlt1-t-vnixos, xdt1-t, cmrpi1 (offline)
+
+- No canary VM; xcomm1 is the first host to see 26.11.
+- **xdt1-t**: first deploy exercises the gtk2 allowance for OpenRSAT (`problems.handlers."gtk+"`),
+  the niri `swww` → `awww` rename, pkexec wrapper and NVIDIA. Check GParted elevation and `borg mount`.
+- **cmrpi1**: before deploying, confirm `schema_version >= 23` in `/var/lib/AdGuardHome/AdGuardHome.yaml`
+  (§ AdGuard). The web UI address now comes from `settings.http.address`. No `:9191` scrape target until it is back.
+- **xlt1-t-vnixos**: has fail2ban but no monitoring role, so no exporter target is needed.
+- Last eval on 26.11: all three evaluate (xlt1-t-vnixos and cmrpi1 verified; xdt1-t after the gtk2 fix).
 
 ## 11. Validation checklist (per host)
 
