@@ -59,6 +59,7 @@
     # same toolchain as the host (bun2nix follows too).
     handy.url = "github:cjpais/Handy";
     handy.inputs.nixpkgs.follows = "nixpkgs";
+    handy.inputs.bun2nix.url = "github:nix-community/bun2nix/2.0.8"; # same as Handy declares; the nested overrides below otherwise leave it URL-less on CI
     handy.inputs.bun2nix.inputs.nixpkgs.follows = "nixpkgs";
     # bun2nix's flake-parts setup enumerates nix-systems/default, which includes
     # x86_64-darwin; nixpkgs 26.11 throws for that platform. Linux-only list.
