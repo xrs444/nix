@@ -1050,6 +1050,12 @@ in
   # ── Implementation ───────────────────────────────────────────────────────
 
   config = lib.mkIf cfg.enable {
+    # nixpkgs 26.11 (and unstable as of 2026-12) marks python3Packages.mlx-vlm
+    # 0.4.4 broken with no reason given. Downgrade to a warning so the host
+    # evaluates; if the build really fails, CI's darwin build stops the deploy
+    # before activation -- then drop the vision models or override mlxVlmPackage.
+    nixpkgs.config.problems.handlers.mlx-vlm.broken = "warn";
+
     # Dedicated service account, reserved but currently UNUSED by any daemon
     # (plan §S3 — attempted, reverted; see bug-702 through bug-705 in
     # buglog.json and the matching cerebrum.md entries for the full
