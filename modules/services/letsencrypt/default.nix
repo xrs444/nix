@@ -77,10 +77,12 @@ lib.mkIf (!minimalImage) {
         CLOUDFLARE_POLLING_INTERVAL=15
         CLOUDFLARE_TTL=120
       '';
-      extraLegoFlags = [
-        "--dns.resolvers=1.1.1.1:53"
-        "--dns.disable-cp"
-      ];
+      # lego 5 (NixOS 26.11): the old extraLegoFlags "--dns.disable-cp" (lego v4)
+      # is rejected outright, and "--dns.resolvers" duplicated dnsResolver above.
+      # Skip the authoritative-NS propagation check (was --dns.disable-cp); the
+      # recursive check is off by default. Together: same behaviour as before.
+      dnsAuthoritativePropagationCheck = false;
+      dnsRecursivePropagationCheck = false;
     };
     certs = lib.mkMerge (
       # Host certificates

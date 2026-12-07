@@ -35,6 +35,9 @@
     solaar # Logitech Unifying/Bolt receiver manager
   ];
 
+  # GParted elevates via pkexec; its setuid wrapper is opt-in since NixOS 26.11.
+  security.polkit.enablePkexecWrapper = true;
+
   # solaar's own `udev` output (aliased as logitech-udev-rules) grants
   # unprivileged access to the Logitech receiver — without it Solaar can only
   # read device state as root. Package comment explicitly recommends this

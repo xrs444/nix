@@ -60,6 +60,9 @@ in
     in
     {
       environment.systemPackages = [ pkgs.borgbackup ];
+      # `borg mount` (restores) needs fusermount3 + /etc/fuse.conf, which are
+      # opt-in since NixOS 26.11.
+      programs.fuse.enable = true;
 
       sops.secrets."borg-passphrase" = {
         inherit sopsFile;

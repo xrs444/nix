@@ -95,6 +95,9 @@ in
       openrsat
     ];
 
+  # GParted elevates via pkexec; its setuid wrapper is opt-in since NixOS 26.11.
+  security.polkit.enablePkexecWrapper = true;
+
   # Enable polkit for privilege escalation prompts
   security.polkit.enable = true;
 

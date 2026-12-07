@@ -75,6 +75,9 @@
 
   ];
 
+  # GParted elevates via pkexec; its setuid wrapper is opt-in since NixOS 26.11.
+  security.polkit.enablePkexecWrapper = true;
+
   # Enable polkit for authentication
   security.polkit.enable = true;
 

@@ -32,6 +32,9 @@
     xrdp
   ];
 
+  # GParted elevates via pkexec; its setuid wrapper is opt-in since NixOS 26.11.
+  security.polkit.enablePkexecWrapper = true;
+
   # Enable xrdp for remote desktop access
   services.xrdp = {
     enable = true;

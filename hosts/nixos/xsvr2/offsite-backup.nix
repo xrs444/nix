@@ -154,6 +154,9 @@ lib.mkIf enabled {
 
   systemd.services.restic-backups-offsite.onFailure = [ "restic-offsite-failure-notify.service" ];
 
+  # `restic mount` (restores) needs fusermount3 + /etc/fuse.conf, opt-in since NixOS 26.11.
+  programs.fuse.enable = true;
+
   services.restic.backups.offsite = {
     # Datasets replicated from xsvr1 — verify mountpoints on xsvr2
     paths = [
