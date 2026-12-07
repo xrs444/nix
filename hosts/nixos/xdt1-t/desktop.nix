@@ -95,6 +95,11 @@ in
       openrsat
     ];
 
+  # OpenRSAT's upstream Linux binary (Lazarus/LCL, still GTK2 as of v0.4.519)
+  # needs gtk2, which nixpkgs 26.11 marks broken ahead of its removal in 27.05.
+  # Allow it with a warning until upstream ships a GTK3/Qt build.
+  nixpkgs.config.problems.handlers."gtk+".broken = "warn";
+
   # GParted elevates via pkexec; its setuid wrapper is opt-in since NixOS 26.11.
   security.polkit.enablePkexecWrapper = true;
 

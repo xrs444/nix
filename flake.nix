@@ -60,6 +60,10 @@
     handy.url = "github:cjpais/Handy";
     handy.inputs.nixpkgs.follows = "nixpkgs";
     handy.inputs.bun2nix.inputs.nixpkgs.follows = "nixpkgs";
+    # bun2nix's flake-parts setup enumerates nix-systems/default, which includes
+    # x86_64-darwin; nixpkgs 26.11 throws for that platform. Linux-only list.
+    handy.inputs.bun2nix.inputs.systems.follows = "systems-linux";
+    systems-linux.url = "github:nix-systems/default-linux";
   };
 
   outputs =

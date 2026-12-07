@@ -2,19 +2,20 @@
 {
   imports = [ ./modes ];
 
-  home.packages = [ pkgs.swww ];
+  # awww: swww was renamed upstream (nixpkgs 26.11), binaries are awww / awww-daemon.
+  home.packages = [ pkgs.awww ];
 
   # Wallpaper daemon — runs for the lifetime of the graphical session.
-  # Mode-specific wallpaper services (in modes/) depend on this and call `swww img`.
-  systemd.user.services.swww-daemon = {
+  # Mode-specific wallpaper services (in modes/) depend on this and call `awww img`.
+  systemd.user.services.awww-daemon = {
     Unit = {
-      Description = "swww wallpaper daemon";
+      Description = "awww wallpaper daemon";
       After = [ "graphical-session.target" ];
       PartOf = [ "graphical-session.target" ];
     };
     Service = {
       Type = "simple";
-      ExecStart = "${pkgs.swww}/bin/swww-daemon";
+      ExecStart = "${pkgs.awww}/bin/awww-daemon";
       Restart = "on-failure";
       RestartSec = 1;
     };

@@ -8,7 +8,7 @@
 ## File Summaries
 
 ### default.nix
-Wallpaper daemon — runs for the lifetime of the graphical session. Mode-specific wallpaper services (in modes/) depend on this and call `swww img`.
+Wallpaper daemon — runs for the lifetime of the graphical session. Mode-specific wallpaper services (in modes/) depend on this and call `awww img`.
 
 ## Overview
 

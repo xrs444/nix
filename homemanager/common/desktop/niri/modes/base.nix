@@ -4,7 +4,7 @@ let
     for ext in jpg jpeg png; do
       img="$HOME/.config/niri/wallpapers/base.$ext"
       if [ -f "$img" ]; then
-        ${pkgs.swww}/bin/swww img "$img" --transition-type grow --transition-pos 0.5,0.5
+        ${pkgs.awww}/bin/awww img "$img" --transition-type grow --transition-pos 0.5,0.5
         exit 0
       fi
     done
@@ -19,8 +19,8 @@ in
   systemd.user.services.wallpaper-base = {
     Unit = {
       Description = "Set wallpaper for base mode";
-      After = [ "graphical-session.target" "swww-daemon.service" ];
-      Requires = [ "swww-daemon.service" ];
+      After = [ "graphical-session.target" "awww-daemon.service" ];
+      Requires = [ "awww-daemon.service" ];
       PartOf = [ "mode-base.target" ];
     };
     Service = {
