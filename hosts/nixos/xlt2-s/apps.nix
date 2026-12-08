@@ -10,6 +10,11 @@
   # uinput udev rule (group "input"); samantha is deliberately NOT added to the
   # input group (it would let any process read every keystroke).
   programs.handy.enable = true;
+  # Upstream's flake predates nixpkgs 26.11, where tauri/sqlx's -lsqlite3 no
+  # longer arrives via another build input: link fails ("cannot find -lsqlite3").
+  programs.handy.package = inputs.handy.packages.${pkgs.stdenv.hostPlatform.system}.handy.overrideAttrs (old: {
+    buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.sqlite ];
+  });
 
   environment.systemPackages = [ pkgs.harper ];
 
