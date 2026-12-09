@@ -3,7 +3,7 @@
 # Boot: UEFI from SPI flash (LibreTech firmware). No U-Boot activation script needed.
 # Formerly xts2 (Tailscale exit-node era) — renamed 2026-08-21 when repurposed as a
 # Kanidm replica on the server VLAN. See kanidm-replace-xts2-with-xidm1 in cerebrum.md.
-{ hostname, ... }:
+{ hostname, lib, ... }:
 {
   imports = [
     ../../base-nixos.nix
@@ -29,6 +29,15 @@
   networking.hostName = hostname;
 
   nixpkgs.config.allowUnfree = true;
+
+  # 14 GB SD card: during an upgrade the booted and the new system closures
+  # are both live (~12 GB), which filled / on the 26.11 rollout. Collect
+  # more aggressively than the 30d fleet default and cap the journal.
+  nix.gc = {
+    dates = lib.mkForce "daily";
+    options = lib.mkForce "--delete-older-than 7d";
+  };
+  services.journald.settings.Journal.SystemMaxUse = "100M";
 
   networking.firewall.allowedTCPPorts = [
     22  # SSH — local LAN access
