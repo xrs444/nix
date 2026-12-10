@@ -336,6 +336,19 @@ in
   #   })
   # ];
 
+  # httpcore2 2.13.1 (nixpkgs 26.11, python3.14): two tests in
+  # tests/httpcore2/test_cancellations.py assert `is_idle` on an HTTP/2
+  # connection that is still ACTIVE ("2 failed, 242 passed") and the output is
+  # 404 on cache.nixos.org, so xcog1 builds it locally and the failure took
+  # down python3-env -> litellm-wrapped -> the llm-stack models -> the whole
+  # darwin system (2026-12-09). Nothing else in the closure is changed.
+  # Drop once nixpkgs ships a cached httpcore2.
+  pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+    (_: pyprev: {
+      httpcore2 = pyprev.httpcore2.overridePythonAttrs (_: { doCheck = false; });
+    })
+  ];
+
   # REMOVED 2026-11-23 (overlay cache review): inetutils (format-security), tzdata
   # (doCheck=false), protobuf/protobuf_33 (GTEST_FILTER), haskellPackages network/tls
   # (dontCheck), nodejs-slim_22 (CI_SKIP_TESTS), and pythonPackagesExtensions pypiserver/
