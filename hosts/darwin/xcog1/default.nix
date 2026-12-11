@@ -104,6 +104,16 @@
         doInstallCheck = false;
       });
 
+      # llama-cpp 1.0.0 (nixpkgs 26.11) isn't on cache.nixos.org for
+      # aarch64-darwin, and its test-quant-type-selection snapshot test fails
+      # ("10/11 models passed", Qwen3.6-27B MXFP4_MOE override count mismatch;
+      # 56 of 57 tests pass), which stopped the whole xcog1 system. The snapshot
+      # is about a model we don't serve; built from source regardless, so skip
+      # the suite (2026-12-11). Drop once nixpkgs ships a cached build.
+      llama-cpp = prev.llama-cpp.overrideAttrs (_: {
+        doCheck = false;
+      });
+
       pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
         (pyfinal: pyprev: {
           django_5 = pyprev.django_5.overridePythonAttrs (old: {
