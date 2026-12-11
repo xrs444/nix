@@ -230,13 +230,11 @@ in
             # doesn't match the short hostname the test expects (xlt1-t.lan)
             doCheck = false;
           });
-          inline-snapshot = python-prev.inline-snapshot.overridePythonAttrs (old: {
-            # inline-snapshot is a pytest plugin; pytest is a runtime dep but is
-            # missing from nixpkgs 25.11 propagatedBuildInputs, causing
-            # pythonRuntimeDepsCheckHook to fail. Add it directly.
-            doCheck = false;
-            propagatedBuildInputs = (old.propagatedBuildInputs or [ ]) ++ [ python-prev.pytest ];
-          });
+          # inline-snapshot override (doCheck = false + pytest in propagatedBuildInputs,
+          # a nixpkgs 25.11 workaround) removed 2026-12-10: it changed
+          # pydantic -> lief -> nodejs-slim, forcing nodejs-slim and llama-cpp to be
+          # built from source although plain 26.11 caches them. Re-add only if
+          # pythonRuntimeDepsCheckHook fails for inline-snapshot again.
 
           # pytest-retry (pulled in by debugpy -> VS Code's ms-python
           # extension -> home-manager) has multiple wall-clock timing
