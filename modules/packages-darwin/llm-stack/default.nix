@@ -430,9 +430,16 @@ let
   # itself gets `-m` pointed at that one file directly, not a directory.
   mkLlamaCppDaemon = modelName: m:
     let
+      # Extra downloaded files (split-GGUF shards 2..N, mmproj) are fetched
+      # in the same `hf download` call as `file` — llama-server is pointed
+      # at the first shard and finds its siblings in the same directory.
+      downloadFiles = [ m.file ] ++ m.extraFiles ++ lib.optional (m.mmprojFile != null) m.mmprojFile;
       extraArgs = lib.concatStringsSep " " (
         lib.optional (m.ubatchSize != null) "-ub ${toString m.ubatchSize}"
+        ++ lib.optional (m.mmprojFile != null) ''--mmproj "$dir/${m.mmprojFile}"''
+        ++ map lib.escapeShellArg m.extraArgs
       );
+      llamaServer = "${if m.package != null then m.package else cfg.llamaCppPackage}/bin/llama-server";
     in
     {
       name = "llama-cpp-${modelName}";
@@ -456,7 +463,7 @@ let
                 /bin/mkdir -p "$dir"
                 export HF_HOME="${cfg.modelsDir}/.hf-cache"
                 export HF_HUB_DISABLE_TELEMETRY=1
-                ${cfg.hfPackage}/bin/hf download ${m.repo} ${m.file} --revision ${m.revision} --local-dir "$dir"
+                ${cfg.hfPackage}/bin/hf download ${m.repo} ${lib.concatStringsSep " " downloadFiles} --revision ${m.revision} --local-dir "$dir"
                 printf '%s' "${m.revision}" > "$dir/.revision"
               fi
               # --metrics (bug-1154 follow-up, 2026-11-14): exposes
@@ -472,7 +479,7 @@ let
               # and zero visibility from outside (a busy queue and an
               # actually-wedged daemon looked identical from the monitoring
               # side until this).
-              exec ${cfg.llamaCppPackage}/bin/llama-server -m "$file" --host 127.0.0.1 --port ${toString m.port} -c ${toString m.contextSize} -ngl ${toString m.gpuLayers} --parallel ${toString m.parallel} --metrics ${extraArgs}
+              exec ${llamaServer} -m "$file" --host 127.0.0.1 --port ${toString m.port} -c ${toString m.contextSize} -ngl ${toString m.gpuLayers} --parallel ${toString m.parallel} --metrics ${extraArgs}
             ''}"
           ];
           WorkingDirectory = "/";
@@ -834,6 +841,41 @@ in
                 (its own default is 512): the physical batch size used
                 during prefill. Rough llama.cpp analogue of mlx_lm's
                 prefillStepSize. Unset leaves llama-server's own default.
+              '';
+            };
+            extraFiles = mkOption {
+              type = types.listOf types.str;
+              default = [ ];
+              example = [ "Model-Q4_K_M-00002-of-00003.gguf" ];
+              description = ''
+                Additional files from `repo` downloaded alongside `file` —
+                the remaining shards of a split GGUF. `file` must be the
+                first shard; llama-server locates the others by name in the
+                same directory.
+              '';
+            };
+            mmprojFile = mkOption {
+              type = types.nullOr types.str;
+              default = null;
+              example = "mmproj-Model-Q8_0.gguf";
+              description = ''
+                Vision projector file within `repo`. Downloaded with the
+                model and passed as `--mmproj`. Null serves text only.
+              '';
+            };
+            extraArgs = mkOption {
+              type = types.listOf types.str;
+              default = [ ];
+              example = [ "--reasoning" "off" ];
+              description = "Extra llama-server arguments, each shell-escaped as one word.";
+            };
+            package = mkOption {
+              type = types.nullOr types.package;
+              default = null;
+              description = ''
+                llama.cpp build for this model only. Null uses
+                `llamaCppPackage`. Lets one model run a newer build than the
+                rest without overriding pkgs.llama-cpp for everything.
               '';
             };
           };

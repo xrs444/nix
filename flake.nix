@@ -31,6 +31,10 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Pinned only for xcog1's llama-server: Qwen4 support needs llama.cpp >= 1.1.1
+    # (PR #33626), but the locked nixpkgs and nixpkgs-unstable both ship 1.0.0.
+    # Drop this once nixpkgs-unstable's lock passes 1.1.1.
+    nixpkgs-llama-cpp.url = "github:nixos/nixpkgs/a349d4b3ce421fa2a68b233bf13609665ebf0884";
     nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     disko.url = "github:nix-community/disko";

@@ -5,6 +5,7 @@
 
 {
   hostname,
+  inputs,
   lib,
   pkgs,
   ...
@@ -593,14 +594,49 @@
     # numbers after deploying this, and revisit if headroom proves too
     # tight in practice (candidates if so: drop back to parallel=1 at a
     # single 64K+ slot, or free up qwen3-14b's coexistence footprint).
+    #
+    # 2026-12-11 TRIAL: qwen3-30b-a3b replaced by qwen4-35b-a3b (same port
+    # 8102). To revert, restore the entry below and the hermes-t/s/k
+    # `model.default` in flux, then `darwin-rebuild switch`:
+    #   qwen3-30b-a3b = {
+    #     repo = "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF";
+    #     file = "Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf";
+    #     revision = "eea7b2be5805a5f151f8847ede8e5f9a9284bf77";
+    #     port = 8102; contextSize = 128000; parallel = 2;
+    #   };
+    # Qwen4 is a 35B MoE with a ~20B n-gram embedding table; llama-server
+    # reads that table from disk on demand (--lazy-mode on), so resident
+    # memory should be well under the 32.9GB file size (third-party figures
+    # say ~22-25GB — NOT yet measured here). Its vision projector replaces
+    # qwen2-5-vl-7b once Printventory is confirmed on it. contextSize/parallel
+    # are carried over from the 30B (hermes needs 64K per slot) and the Qwen4
+    # KV-cache cost per token is UNKNOWN — check RSS under two concurrent
+    # long prompts before trusting them. Needs llama.cpp >= 1.1.1, hence
+    # the per-model `package` from the pinned nixpkgs-llama-cpp input.
+    # --reasoning off: Qwen4 thinks by default (`reasoning_effort`).
     llamaCppModels = {
-      qwen3-30b-a3b = {
-        repo = "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF";
-        file = "Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf";
-        revision = "eea7b2be5805a5f151f8847ede8e5f9a9284bf77";
+      qwen4-35b-a3b = {
+        repo = "ggml-org/Qwen4-35B-A3B-GGUF";
+        file = "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf";
+        extraFiles = [
+          "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf"
+          "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf"
+        ];
+        mmprojFile = "mmproj-Qwen4-35B-A3B-Q8_0.gguf";
+        revision = "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11";
         port = 8102;
         contextSize = 128000;
         parallel = 2;
+        extraArgs = [
+          "--load-mode"
+          "mmap"
+          "--lazy-mode"
+          "on"
+          "--reasoning"
+          "off"
+          "--jinja"
+        ];
+        package = inputs.nixpkgs-llama-cpp.legacyPackages.${pkgs.stdenv.hostPlatform.system}.llama-cpp;
       };
     };
 
