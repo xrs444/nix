@@ -126,7 +126,7 @@ jobs:
           fi
           jq -n --arg t "$TITLE" --arg b "$BODY" --arg ty "$TYPE" \
             '{title: $t, body: $b, type: $ty, tag: "alerts"}' \
-          | curl -f --show-error --http1.1 --max-time 10 -X POST "$APPRISE_URL" \
+          | curl -f --show-error --http1.1 --max-time 10 --retry 3 --retry-delay 5 --retry-all-errors -X POST "$APPRISE_URL" \
               -H "Content-Type: application/json" -d @- || true
 
       # One card per package with a CVE >= CARD_MIN_CVSS on the Hermes-T `ops`
@@ -157,7 +157,7 @@ jobs:
                   -H "Content-Type: application/json" -d @-; then
             jq -n --arg b "Scan finished but kanban cards were not written. $RUN_URL" \
               '{title: "Vulnix: kanban feed failed", body: $b, type: "failure", tag: "alerts"}' \
-            | curl -f --show-error --http1.1 --max-time 10 -X POST "$APPRISE_URL" \
+            | curl -f --show-error --http1.1 --max-time 10 --retry 3 --retry-delay 5 --retry-all-errors -X POST "$APPRISE_URL" \
                 -H "Content-Type: application/json" -d @- || true
             exit 1
           fi

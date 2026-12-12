@@ -553,7 +553,7 @@ jobs:
 
           ALL_FAILED=("${FAILED_HOSTS[@]}" "${DEPLOY_FAILED[@]}")
           if [ ${#ALL_FAILED[@]} -gt 0 ]; then
-            curl -f --show-error --http1.1 --max-time 10 -X POST "$APPRISE_URL" \
+            curl -f --show-error --http1.1 --max-time 10 --retry 3 --retry-delay 5 --retry-all-errors -X POST "$APPRISE_URL" \
               -H "Content-Type: application/json" \
               -d "{\"title\":\"Deploy: Partial Failure\",\"body\":\"Build failed: ${FAILED_HOSTS[*]:-none} | Deploy failed: ${DEPLOY_FAILED[*]:-none} | Skipped (powered off): ${SKIPPED[*]:-none}\",\"type\":\"warning\",\"tag\":\"critical-infra\"}" || true
           fi
@@ -593,11 +593,11 @@ jobs:
           fi
 
           if [ ${#ALL_FAILED[@]} -eq 0 ]; then
-            curl -f --show-error --http1.1 --max-time 10 -X POST "$APPRISE_URL" \
+            curl -f --show-error --http1.1 --max-time 10 --retry 3 --retry-delay 5 --retry-all-errors -X POST "$APPRISE_URL" \
               -H "Content-Type: application/json" \
               -d "{\"title\":\"Deploy: Complete\",\"body\":\"All hosts deployed successfully ($REVISION)${SKIPPED_SUFFIX}\",\"type\":\"success\",\"tag\":\"critical-infra\"}" || true
           else
-            curl -f --show-error --http1.1 --max-time 10 -X POST "$APPRISE_URL" \
+            curl -f --show-error --http1.1 --max-time 10 --retry 3 --retry-delay 5 --retry-all-errors -X POST "$APPRISE_URL" \
               -H "Content-Type: application/json" \
               -d "{\"title\":\"Deploy: Partial Failure\",\"body\":\"Build failed: ${BUILD_FAILED[*]:-none} | Deploy failed: ${DEPLOY_FAILED[*]:-none}${SKIPPED_SUFFIX} ($REVISION) — $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID\",\"type\":\"failure\",\"tag\":\"critical-infra\"}" || true
             exit 1
