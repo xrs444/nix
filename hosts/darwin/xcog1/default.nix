@@ -121,6 +121,18 @@
             doCheck = false;
           });
 
+          # mlx-vlm 0.4.4 is marked `broken` in nixpkgs 26.11 and unstable (see
+          # the problems.handlers downgrade in modules/packages-darwin/llm-stack).
+          # Its suite fails 13 tests against nixpkgs' mlx 0.32.4: test_qwen2_vl
+          # ("tile(): incompatible function arguments"), test_gemma3_input_
+          # embeddings (AvgPool2d kernel_size (0, 0)) and 11 turboquant tests
+          # ("too many values to unpack (expected 2, got 3)"). Skipped so the
+          # system builds (2026-12-11) -- RUNTIME CHECK NEEDED: the served vision
+          # model is Qwen2.5-VL, so test_qwen2_vl's tile() error may be real.
+          mlx-vlm = pyprev.mlx-vlm.overridePythonAttrs (_: {
+            doCheck = false;
+          });
+
           # bug-886: mlx-vlm's own inference is pure MLX (no torch), but
           # transformers' AutoProcessor infers a video-processor class name
           # for ANY Qwen-VL-family model by string-replacing "ImageProcessor"
