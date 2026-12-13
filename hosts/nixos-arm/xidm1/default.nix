@@ -35,7 +35,7 @@
   # more aggressively than the 30d fleet default and cap the journal.
   nix.gc = {
     dates = lib.mkForce "daily";
-    options = lib.mkForce "--delete-older-than 7d";
+    options = lib.mkForce "--delete-older-than 2d";
   };
   services.journald.settings.Journal.SystemMaxUse = "100M";
 
