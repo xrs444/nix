@@ -505,3 +505,67 @@ xrs444 exists on xdt1-t, xlt1-t-vnixos (NixOS) and xlt1-t, xcog1 (Darwin). Login
 - `which nom`; x86: `systemctl status bootvine` (inactive/exited after boot is expected).
 - xsvr1: ACME renewal journal, `kanidmd` healthy, replication to xsvr2/xidm1.
 - xdt1-t: GParted elevates; `borg mount` works.
+
+---
+
+## 12. Rollout log (as executed, 2026-12-07 → 2026-12-14)
+
+**Pin:** nixpkgs `4d32be5` (`nixos-26.11` head, 2026-12-08). The first pin, `dd3cfca` (12-03),
+had no aarch64-darwin cache for `nodejs-slim`, `scikit-learn` or `llama-cpp`, which broke xcog1.
+home-manager `release-26.11` and nix-darwin `nix-darwin-26.11` are as in §1.
+
+**How it actually went:** CI (`Build and Deploy`) deploys every host in one run, so the order in §10 was
+not followed. Result: xsvr1, xsvr2, xsvr3, xsvr4, xcomm1, xts1, xidm1, xpbx1 and vocibuild activated on
+26.11. xlt1-t-vnixos, xdt1-t and cmrpi1 are offline and were skipped; xlt2-s was powered off. xlt1-t
+(darwin) was rebuilt by hand; xcog1 was updated from another session.
+
+### 12.1 Fixes needed beyond the plan
+
+| Issue | Where | Fix |
+|---|---|---|
+| gtk2 marked broken (OpenRSAT's binary is GTK2, even v0.4.519) | xdt1-t | `nixpkgs.config.problems.handlers."gtk+".broken = "warn"` in `desktop.nix` |
+| `swww` renamed `awww` | niri HM config | package, user unit and `awww img` calls renamed |
+| Handy's `bun2nix` flake enumerates x86_64-darwin (dropped in 26.11) | `flake.nix` / lock | new `systems-linux` input (`nix-systems/default-linux`) followed by `handy/bun2nix`; `handy.inputs.bun2nix.url` pinned explicitly (CI failed with `cannot find flake 'flake:bun2nix'`) |
+| Handy link error `-lsqlite3` | xlt2-s | `pkgs.sqlite` added via `overrideAttrs` in `apps.nix` (not yet built: xlt2-s was off) |
+| `-minimal` image evals (pre-existing bugs) | `lib/default.nix`, x86 `minimal.nix` | pass `enableHomeManager = false`; `canTouchEfiVariables` priority clash. Four more `-minimal` configs still fail for their own reasons (xdt1-t, xlt2-s, xidm1, vocibuild); CI does not build them |
+| `services.adguardhome.host/port` deprecated | adguard module | `settings.http.address` |
+| `services.journald.extraConfig` removed | xidm1 | `services.journald.settings.Journal.SystemMaxUse` |
+| xcog1 from-source build failures | darwin | uncached `httpcore2`, `llama-cpp` and `mlx-vlm` fail their own tests: `doCheck = false` in `overlays/pkgs.nix` (httpcore2) and in the xcog1 overlay (llama-cpp, mlx-vlm). The darwin-wide `inline-snapshot` override was removed because it changed `pydantic → lief → nodejs-slim` and forced a from-source nodejs. **mlx-vlm needs a runtime check**: 13 tests fail against mlx 0.32.4, including `test_qwen2_vl` (`tile()`), and Qwen2.5-VL is the served model |
+| mlx-vlm marked broken | llm-stack | `nixpkgs.config.problems.handlers.mlx-vlm.broken = "warn"` |
+
+### 12.2 Disk incidents and the automation added
+
+- **xidm1** (14 GB SD card): the 26.11 closure copy hit 91% and deploy-rs rolled the activation back. Fixed by
+  rebooting out of the booted 26.05 system and GC. xidm1 now has daily GC of generations older than 2 days,
+  a 100 MB journal cap, and `min-free`/`max-free` of 1/4 GiB.
+- **xsvr3**: `/` at 88% with only 37 GB in the store. The cause was `/nix/var/nix/builds` (~270 GB of
+  leftover build trees). Clearing entries older than 2 hours took `/` to 30%. Now every NixOS host has the
+  tmpfiles age rule `e /nix/var/nix/builds - - - 2d` and `nix.settings.min-free`/`max-free` of 10/30 GiB
+  (`hosts/base-nixos.nix`). **Verify after deploy**: `nix show-config | grep -E "min-free|max-free"` (Determinate
+  Nix) and `systemd-tmpfiles --cat-config | grep builds`.
+- **Alerts** (flux `c6c1703d`): `HostRootDiskUsageHigh` (<20% free, 15m), `HostRootDiskUsageCritical` (<10%, 10m),
+  `HostRootDiskFillingUp` (24h projection), plus `Fail2banExporterDown`, `Fail2banSocketErrors`,
+  `Fail2banBanSurge`, and a `ScrapeConfig` for `:9191` on xsvr1–4, xidm1, xts1, xpbx1.
+
+### 12.3 Verified
+
+- All reachable hosts run `26.11.20261208.4d32be5`, no failed units, `:9191/metrics` serves `f2b_*`
+  (12 series), both mldsa44 host key files exist, `nom` is installed.
+- ACME: timers ran on every host after deploy, no ACME unit failed, lego 5 accepted the new
+  `dnsAuthoritativePropagationCheck`/`dnsRecursivePropagationCheck` flags. A *forced* renewal was not done.
+- Kanidm: xidm1 replication healthy after the deploy (`migration_path` change accepted).
+- **bootvine on greetd (xcomm1)**: after reboot, `bootvine` started, handed the console over and exited;
+  `greetd`/`display-manager` active.
+
+### 12.4 Still open
+
+- Reboot the rest into their 26.11 boot generation, one at a time: xsvr4, xsvr3, xsvr2, xts1, xpbx1, **xsvr1 last**
+  (xidm1 and xcomm1 done). Check bootvine on the LightDM hosts.
+- Forced ACME renewal on xsvr1 (needs sudo) and confirm the push to xpbx1/xsvr2/xsvr3/xidm1.
+- xcog1: after the rebuild, test the Qwen2.5-VL (`mlx-vlm`) daemon.
+- Add fail2ban scrape targets for xcomm1, xdt1-t, xlt2-s once their exporters are confirmed.
+- Offline hosts (§10 Deferred): xdt1-t also needs its builder host key refreshed in `ssh_known_hosts`
+  (CI saw `REMOTE HOST IDENTIFICATION HAS CHANGED`); cmrpi1 needs the AdGuard `schema_version >= 23` check.
+- vocibuild did not resolve by name from the workstation.
+- `ssh` to `xcomm1.lan` also tries a bogus `::` AAAA record; and plain-IP SSH offers no key (the `Match host *.lan`
+  stanzas only apply to names).
