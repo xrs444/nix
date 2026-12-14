@@ -467,7 +467,7 @@
   #   qwen3-14b       → 8001 (voice path; hybrid thinking — HA prompt uses /no_think)
   #   qwen3-30b-a3b   → 8102 (text/agent path; non-thinking 2507 MoE, served by
   #                     llama.cpp — see llamaCppModels below, bug-1106)
-  #   qwen2-5-vl-7b   → 8003 (vision/tagging path; lazy-loaded, not resident — see below)
+  #   (vision/tagging: served by qwen4-35b-a3b's mmproj; qwen2-5-vl-7b on 8003 removed 2026-12-13)
   #
   # qwen3-30b-a3b was served by mlx_lm.server on port 8002 until 2026-10-31
   # (bug-991 through bug-1106): a confirmed, open, unresolved upstream
@@ -551,13 +551,20 @@
     # driver; a generic OpenAI-compatible vision endpoint that Frigate's
     # GenAI feature could point at later is a bonus, not a commitment — see
     # nix/docs/ for context if this comment predates such a doc existing.
-    visionModels = {
-      qwen2-5-vl-7b = {
-        repo = "mlx-community/Qwen2.5-VL-7B-Instruct-4bit";
-        revision = "fdcc572e8b05ba9daeaf71be8c9e4267c826ff9b";
-        port = 8003;
-      };
-    };
+    #
+    # 2026-12-13: qwen2-5-vl-7b REMOVED. qwen4-35b-a3b (llamaCppModels below)
+    # takes images via its mmproj, and Printventory now points at it. The
+    # mlx-vlm daemon was also broken by the 2026-12-11 switch (bug-1196:
+    # mlx-vlm 0.4.4 vs mlx-lm 0.32.2). To restore it, re-add:
+    #   qwen2-5-vl-7b = {
+    #     repo = "mlx-community/Qwen2.5-VL-7B-Instruct-4bit";
+    #     revision = "fdcc572e8b05ba9daeaf71be8c9e4267c826ff9b";
+    #     port = 8003;
+    #   };
+    # (needs an mlx-vlm release compatible with mlx-lm 0.32.x first). Revisit
+    # a separate vision model if images queueing behind Hermes prompts on
+    # qwen4's two slots becomes a problem.
+    visionModels = { };
 
     # llama.cpp backend for qwen3-30b-a3b (bug-1106, migrated 2026-10-31 from
     # mlx_lm.server — see the top-of-section comment above for the full
