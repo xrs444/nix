@@ -15,6 +15,9 @@ let
   # (2026-08-07) for the core+marginal+diagnostics package split this gates.
   isServer = hostName == "xcog1";
   isXdt1t = hostName == "xdt1-t";
+  # Hermes Agent CLI — workstations only (xlt1-t, xdt1-t); the in-cluster
+  # hermes-t/s/k pods run their own image.
+  hasHermesCli = lib.elem hostName [ "xlt1-t" "xdt1-t" ];
 in
 {
 
@@ -245,6 +248,8 @@ in
       nmap
       bitwarden-cli
     ]
+    ++ lib.optional hasHermesCli
+      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.hermes-agent
     ++ lib.optionals (!isServer) [
       # Nerd Fonts for terminal and coding
       nerd-fonts.jetbrains-mono

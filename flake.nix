@@ -69,6 +69,12 @@
     # x86_64-darwin; nixpkgs 26.11 throws for that platform. Linux-only list.
     handy.inputs.bun2nix.inputs.systems.follows = "systems-linux";
     systems-linux.url = "github:nix-systems/default-linux";
+
+    # numtide/llm-agents.nix — packages Hermes Agent CLI (`hermes`), not in
+    # nixpkgs. Used on xlt1-t and xdt1-t via homemanager/users/xrs444. Does
+    # NOT follow our nixpkgs, so its own pinned toolchain keeps matching
+    # numtide's binary cache (follows would force local rebuilds).
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
   outputs =
