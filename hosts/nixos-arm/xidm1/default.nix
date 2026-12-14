@@ -39,6 +39,10 @@
   };
   services.journald.settings.Journal.SystemMaxUse = "100M";
 
+  # 14 GB card: the fleet's 10/30 GiB min/max-free would never be satisfiable here.
+  nix.settings.min-free = 1 * 1024 * 1024 * 1024; # 1 GiB
+  nix.settings.max-free = 4 * 1024 * 1024 * 1024; # 4 GiB
+
   networking.firewall.allowedTCPPorts = [
     22  # SSH — local LAN access
   ];

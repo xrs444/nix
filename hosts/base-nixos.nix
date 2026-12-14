@@ -76,6 +76,18 @@
     options = "--delete-older-than 30d";
   };
 
+  # Stale build directories. Builds killed or failed on a remote builder leave
+  # their tree in /nix/var/nix/builds; on xsvr3 that reached 270 GB (2026-12-13)
+  # and pushed / to 88% with only 37 GB in the store. Age rule: entries untouched
+  # for 2 days are removed (a live build keeps touching its tree), the directory stays.
+  systemd.tmpfiles.rules = [ "e /nix/var/nix/builds - - - 2d" ];
+
+  # Collect unreferenced store paths from inside the daemon when free space gets
+  # low, so a full build run cannot exhaust the disk between the weekly GC runs.
+  # Hosts with small disks override these (xidm1).
+  nix.settings.min-free = lib.mkDefault (10 * 1024 * 1024 * 1024); # 10 GiB
+  nix.settings.max-free = lib.mkDefault (30 * 1024 * 1024 * 1024); # 30 GiB
+
   # Delete build logs (/nix/var/log/nix/drvs) older than 30 days via a
   # systemd-tmpfiles age rule (NixOS 26.11+; mtime-based, cleaned daily).
   # Works with the Determinate Nix package because its pname stays "nix".
