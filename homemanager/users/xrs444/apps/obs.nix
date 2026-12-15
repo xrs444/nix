@@ -1,4 +1,34 @@
 { lib, pkgs, ... }:
+let
+  # obs-backgroundremoval on the RTX GPU instead of the CPU.
+  # nixpkgs builds it against CPU-only onnxruntime, and the plugin only offers
+  # "GPU - CUDA" when HAVE_ONNXRUNTIME_CUDA_EP is defined at compile time.
+  # Upstream's CMake never defines it, so we pass it ourselves. TensorRT/NCCL are
+  # left off: they're big, and TensorRT needs a manual unfree download.
+  # CUDA kernels are compiled only for the GPU's arch: see nixpkgs.config.cudaCapabilities
+  # in hosts/nixos/xdt1-t/hardware-nvidia.nix. Not in cache.nixos.org (unfree), so the
+  # first build of onnxruntime is local and slow.
+  onnxruntimeCuda = pkgs.onnxruntime.override {
+    cudaSupport = true;
+    tensorrtSupport = false;
+    ncclSupport = false;
+  };
+  obs-backgroundremoval-cuda =
+    (pkgs.obs-studio-plugins.obs-backgroundremoval.override { onnxruntime = onnxruntimeCuda; })
+    .overrideAttrs
+      (old: {
+        # New filters (and saved ones that never changed useGPU) default to CUDA.
+        postPatch = (old.postPatch or "") + ''
+          for f in src/background-filter.cpp src/enhance-filter.cpp; do
+            sed -i '/\/\/ Linux/{n;s/USEGPU_CPU/USEGPU_CUDA/}' "$f"
+            grep -q 'default_string(settings, "useGPU", USEGPU_CUDA)' "$f"
+          done
+        '';
+        cmakeFlags = (old.cmakeFlags or [ ]) ++ [
+          "-DCMAKE_CXX_FLAGS=-DHAVE_ONNXRUNTIME_CUDA_EP"
+        ];
+      });
+in
 lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   home.packages = [ pkgs.obs-cmd ];
 
@@ -8,7 +38,7 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       obs-pipewire-audio-capture
       advanced-scene-switcher
       obs-vkcapture
-      obs-backgroundremoval
+      obs-backgroundremoval-cuda
       obs-composite-blur
       obs-gstreamer
       obs-retro-effects
@@ -6617,6 +6647,22 @@ Theme=com.obsproject.Catppuccin.Mocha
       fi
     ''
   );
+
+  # Flip any Background Removal / Enhance Portrait filter explicitly saved as CPU to CUDA.
+  # Skipped while OBS runs: it rewrites the scene collection from memory on exit.
+  home.activation.obsBackgroundRemovalCuda = lib.hm.dag.entryAfter [ "obsConfig" ] ''
+    if ! ${pkgs.procps}/bin/pgrep -x obs >/dev/null; then
+      for scene in "$HOME"/.config/obs-studio/basic/scenes/*.json; do
+        [ -f "$scene" ] || continue
+        if ${pkgs.jq}/bin/jq -e '[.sources[]?.filters[]? | select(.id == "background_removal" or .id == "enhanceportrait") | select(.settings.useGPU? != null and .settings.useGPU != "cuda")] | length > 0' "$scene" >/dev/null 2>&1; then
+          $DRY_RUN_CMD ${pkgs.jq}/bin/jq \
+            '.sources |= map(if .filters then .filters |= map(if (.id == "background_removal" or .id == "enhanceportrait") and .settings.useGPU? != null then .settings.useGPU = "cuda" else . end) else . end)' \
+            "$scene" > "$scene.tmp"
+          $DRY_RUN_CMD mv "$scene.tmp" "$scene"
+        fi
+      done
+    fi
+  '';
 
   # Always patch the monitoring device, even if the profile was seeded before this change.
   home.activation.obsMonitoringDevice = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (

@@ -7,6 +7,11 @@
 
   services.xserver.videoDrivers = [ "nvidia" ];
 
+  # Compile CUDA packages (OBS background removal's onnxruntime, see
+  # homemanager/users/xrs444/apps/obs.nix) only for Blackwell (RTX 50xx, sm_120),
+  # not every default arch. Doesn't turn on cudaSupport globally.
+  nixpkgs.config.cudaCapabilities = [ "12.0" ];
+
   hardware.graphics = {
     enable = true;
     extraPackages = with pkgs; [
