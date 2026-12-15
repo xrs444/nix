@@ -540,9 +540,14 @@ not followed. Result: xsvr1, xsvr2, xsvr3, xsvr4, xcomm1, xts1, xidm1, xpbx1 and
   a 100 MB journal cap, and `min-free`/`max-free` of 1/4 GiB.
 - **xsvr3**: `/` at 88% with only 37 GB in the store. The cause was `/nix/var/nix/builds` (~270 GB of
   leftover build trees). Clearing entries older than 2 hours took `/` to 30%. Now every NixOS host has the
-  tmpfiles age rule `e /nix/var/nix/builds - - - 2d` and `nix.settings.min-free`/`max-free` of 10/30 GiB
-  (`hosts/base-nixos.nix`). **Verify after deploy**: `nix show-config | grep -E "min-free|max-free"` (Determinate
-  Nix) and `systemd-tmpfiles --cat-config | grep builds`.
+  tmpfiles age rule `e /nix/var/nix/builds - - - 2d` (confirmed installed on xsvr1–4) and `min-free`/`max-free`
+  of 10/30 GiB (`hosts/base-nixos.nix`).
+  **Correction 2026-12-15:** the first version set only `nix.settings.min-free`/`max-free`. Determinate Nix
+  ignores `nix.settings` for daemon settings and reads only `/etc/nix/nix.custom.conf`, so `nix show-config`
+  still said `min-free = 0` on xsvr1–4 (xsvr2–4 already had 10/50 GiB set the same ineffective way). Fixed in
+  `e990c4fc`: the values are rendered from `nix.settings` into `nix.custom.conf`, so per-host values (xsvr2–4
+  10/50 GiB, xidm1 1/4 GiB) now apply, and the existing `restartTriggers` restart `nix-daemon`.
+  **Verify after that deploy**: `nix show-config | grep -E "min-free|max-free"` on each host.
 - **Alerts** (flux `c6c1703d`): `HostRootDiskUsageHigh` (<20% free, 15m), `HostRootDiskUsageCritical` (<10%, 10m),
   `HostRootDiskFillingUp` (24h projection), plus `Fail2banExporterDown`, `Fail2banSocketErrors`,
   `Fail2banBanSurge`, and a `ScrapeConfig` for `:9191` on xsvr1–4, xidm1, xts1, xpbx1.
@@ -559,8 +564,12 @@ not followed. Result: xsvr1, xsvr2, xsvr3, xsvr4, xcomm1, xts1, xidm1, xpbx1 and
 
 ### 12.4 Still open
 
-- Reboot the rest into their 26.11 boot generation, one at a time: xsvr4, xsvr3, xsvr2, xts1, xpbx1, **xsvr1 last**
-  (xidm1 and xcomm1 done). Check bootvine on the LightDM hosts.
+- ~~Reboots~~ **Done 2026-12-14/15**: xsvr1–4 (nodes drained; Longhorn `block-if-contains-last-replica` stalled the
+  `instance-manager` eviction on two idle detached volumes, so the drain was finished by rebooting), xcomm1, xidm1,
+  xts1, xpbx1 all booted 26.11 (`booted == current`, no failed units, bootvine ran on xsvr1–4 and xcomm1).
+  xcomm1 is not reachable from the Mac's tool process (local-network block), only from a terminal.
+- Longhorn volume review: Hermes card `t_0a943572` (`beets-state`, `hermes-k-data` single replica on xsvr4,
+  orphan `pvc-58b2f853`).
 - Forced ACME renewal on xsvr1 (needs sudo) and confirm the push to xpbx1/xsvr2/xsvr3/xidm1.
 - xcog1: after the rebuild, test the Qwen2.5-VL (`mlx-vlm`) daemon.
 - Add fail2ban scrape targets for xcomm1, xdt1-t, xlt2-s once their exporters are confirmed.
