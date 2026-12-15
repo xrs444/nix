@@ -1,6 +1,7 @@
 # Summary: Base NixOS configuration shared by x86_64 and ARM hosts, sets options and imports core modules.
 # Base NixOS configuration shared between x86_64 and ARM platforms
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -87,6 +88,15 @@
   # Hosts with small disks override these (xidm1).
   nix.settings.min-free = lib.mkDefault (10 * 1024 * 1024 * 1024); # 10 GiB
   nix.settings.max-free = lib.mkDefault (30 * 1024 * 1024 * 1024); # 30 GiB
+  # Determinate Nix ignores nix.settings for daemon settings and reads only
+  # /etc/nix/nix.custom.conf (see modules/services/remotebuilds), so the two
+  # values above never reached the daemon (`nix show-config` showed min-free = 0
+  # on 2026-12-14). Render them into that file; per-host overrides of
+  # nix.settings.* still apply. The text merges with remotebuilds' lines.
+  environment.etc."nix/nix.custom.conf".text = ''
+    min-free = ${toString config.nix.settings.min-free}
+    max-free = ${toString config.nix.settings.max-free}
+  '';
 
   # Delete build logs (/nix/var/log/nix/drvs) older than 30 days via a
   # systemd-tmpfiles age rule (NixOS 26.11+; mtime-based, cleaned daily).
