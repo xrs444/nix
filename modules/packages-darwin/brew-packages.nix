@@ -78,7 +78,6 @@
       "SerialTools" = 611021963;
       "Tailscale" = 1475387142;
       "Telegram" = 747648890;
-      "TickTick" = 966085870;
       "UTM" = 1538878817;
       "WireGuard" = 1451685025;
     };
