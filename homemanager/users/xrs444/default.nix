@@ -25,6 +25,12 @@ in
   home.username = username;
   home.homeDirectory = if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${username}" else "/home/${username}";
 
+  # Spotlight does not index symlinked apps; copy them into ~/Applications/Home Manager Apps instead.
+  targets.darwin = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    linkApps.enable = false;
+    copyApps.enable = true;
+  };
+
   programs = {
     home-manager.enable = true;
     git = {
