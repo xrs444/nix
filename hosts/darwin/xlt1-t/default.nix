@@ -25,6 +25,7 @@
       scroll-to-open = true;
       persistent-apps = [
         "/Users/xrs444/Applications/Home Manager Apps/Visual Studio Code.app"
+        "/Users/xrs444/Applications/Home Manager Apps/Zed.app"
         "/Applications/Firefox.app"
         "/Applications/WezTerm.app"
       ];
