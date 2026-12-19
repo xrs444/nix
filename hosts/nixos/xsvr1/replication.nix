@@ -213,7 +213,7 @@
         autoprune = true;
       };
 
-      # App system data (Crafty, Matrix)
+      # App system data (Crafty)
       system = {
         hourly = 24;
         daily = 7;

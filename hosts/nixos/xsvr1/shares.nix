@@ -156,13 +156,6 @@ let
       ];
     }
     {
-      path = "/export/zfs/system/matrix";
-      clients = [
-        net.ciliumLb
-        net.k8s
-      ];
-    }
-    {
       path = "/export/zfs/users/syncthing";
       clients = [
         net.ciliumLb
@@ -554,13 +547,6 @@ in
       requires = [ "zfs-mount.service" ];
     }
     {
-      what = "/zfs/system/matrix";
-      where = "/export/zfs/system/matrix";
-      type = "none";
-      options = "bind";
-      wantedBy = [ "multi-user.target" ];
-    }
-    {
       what = "/zfs/system/scanopy";
       where = "/export/zfs/system/scanopy";
       type = "none";
@@ -707,7 +693,6 @@ in
       mkdir -p /export/zfs/media/books/nonfiction
       mkdir -p /export/zfs/media/books/adult
       mkdir -p /export/zfs/media/books/ingest
-      mkdir -p /export/zfs/system/matrix
       mkdir -p /export/zfs/media/music
       mkdir -p /export/zfs/ingest/ebooks
       mkdir -p /export/zfs/ingest/documents
@@ -736,7 +721,6 @@ in
       mkdir -p /zfs/media/books/nonfiction
       mkdir -p /zfs/media/books/adult
       mkdir -p /zfs/media/books/ingest
-      mkdir -p /zfs/system/matrix
       mkdir -p /export/zfs/users/syncthing
       mkdir -p /zfs/users/syncthing
       mkdir -p /zfs/media/music

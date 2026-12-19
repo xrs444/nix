@@ -56,7 +56,6 @@
       "google-chrome"
       "gitkraken"
       "obsidian"
-      "element"
       "vorssaint"
 
       # bettertouchtool intentionally NOT managed here: it's self-updating

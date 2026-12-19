@@ -96,7 +96,6 @@ in
             romm = "oauth2_romm_secret";
             audiobookshelf = "oauth2_audiobookshelf_secret";
             booklore = "kanidm_oauth2_booklore_secret";
-            matrix = "kanidm_oauth2_matrix_secret";
             seatable = "oauth2_seatable_secret";
             termix = "oauth2_termix_secret";
             manyfold = "oauth2_manyfold_secret";
@@ -307,7 +306,6 @@ in
           add_redirect oauth2_audiobookshelf "https://audiobookshelf.xrs444.net/auth/openid/mobile-redirect"
           add_redirect oauth2_booklore "https://booklore.xrs444.net/oauth2-callback"
           add_redirect oauth2_booklore "https://booklore.xrs444.net/login/oauth2/code/kanidm"
-          add_redirect oauth2_matrix "https://matrix.xrs444.net/_synapse/client/oidc/callback"
           add_redirect oauth2_seatable "https://seatable.xrs444.net/oauth/callback/"
           add_redirect oauth2_termix    "https://termix.xrs444.net/users/oidc/callback"
           add_redirect oauth2_manyfold  "https://manyfold.xrs444.net/users/auth/openid_connect/callback"

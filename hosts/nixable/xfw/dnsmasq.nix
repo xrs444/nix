@@ -10,10 +10,10 @@ let
   # name (without .xrs444.net) -> Traefik LB IP
   traefikHosts = [
     "apprise" "atuin" "audiobookshelf" "booklore" "borgwarehouse" "cups"
-    "crafty" "loki" "element" "garage" "home" "immich" "jellyfin" "jitsi"
-    "linkwarden" "longhorn" "lubelogger" "manyfold" "matrix" "mealie"
+    "crafty" "loki" "garage" "home" "immich" "jellyfin" "jitsi"
+    "linkwarden" "longhorn" "lubelogger" "manyfold" "mealie"
     "netbox" "seatable" "ntfy" "paperless" "romm" "rustdesk" "s3" "tdarr"
-    "traefik" "synapse" "warpgate" "termix" "syncthing" "radarr" "sonarr"
+    "traefik" "warpgate" "termix" "syncthing" "radarr" "sonarr"
     "lidarr" "grafana" "prometheus" "windmill" "hermes-t" "hermes-s"
     "hindsight" "hermes-k" "vikunja" "radicale" "mcp" "scanopy" "supernote"
   ];
