@@ -84,8 +84,6 @@ let
     "workbench.editor.empty.hint" = "hidden";
     # Kubernetes settings
     "vs-kubernetes.crd-code-completion" = "enabled";
-    # Claude Code specific settings
-    "claudeCode.selectedModel" = "sonnet";
   };
 
   # Settings shared by every profile: common settings plus per-platform overrides.
