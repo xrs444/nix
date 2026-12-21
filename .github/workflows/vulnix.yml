@@ -28,6 +28,32 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Warm flake input cache
+        run: |
+          # Same self-heal as deploy.yml / lockupdater.yml: nix's git-fetcher cache
+          # (~/.cache/nix/tarball-cache) is shared by every workflow on this runner
+          # and, once corrupted, fails every host with "error: opening Git
+          # repository ... could not find repository" until cleared (vulnix run 7,
+          # 2026-12-21: all 12 hosts). Clear it and retry once.
+          for attempt in 1 2; do
+            WARM_LOG=$(mktemp)
+            if nix flake metadata --no-write-lock-file >"$WARM_LOG" 2>&1; then
+              rm -f "$WARM_LOG"
+              break
+            fi
+            if [ "$attempt" -eq 1 ] && grep -q \
+                 'opening Git repository.*tarball-cache.*could not find repository' \
+                 "$WARM_LOG"; then
+              echo "tarball-cache corrupted — clearing and retrying once"
+              rm -rf "$HOME/.cache/nix/tarball-cache"
+              rm -f "$WARM_LOG"
+              continue
+            fi
+            cat "$WARM_LOG"
+            rm -f "$WARM_LOG"
+            exit 1
+          done
+
       - name: Scan
         id: scan
         run: |
