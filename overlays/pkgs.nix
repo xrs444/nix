@@ -341,11 +341,17 @@ in
   # connection that is still ACTIVE ("2 failed, 242 passed") and the output is
   # 404 on cache.nixos.org, so xcog1 builds it locally and the failure took
   # down python3-env -> litellm-wrapped -> the llm-stack models -> the whole
-  # darwin system (2026-12-09). Nothing else in the closure is changed.
+  # darwin system (2026-12-09). Scoped to darwin: on Linux the override changed
+  # the hash of httpx2/fastapi/curl-cffi/yt-dlp and pushed them out of the
+  # binary cache (FlakeChecker failing from 2026-12-10 until scoped). On darwin
+  # aiohttp is already overridden, so httpcore2 is built from source anyway.
   # Drop once nixpkgs ships a cached httpcore2.
   pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
     (_: pyprev: {
-      httpcore2 = pyprev.httpcore2.overridePythonAttrs (_: { doCheck = false; });
+      httpcore2 =
+        if final.stdenv.hostPlatform.isDarwin
+        then pyprev.httpcore2.overridePythonAttrs (_: { doCheck = false; })
+        else pyprev.httpcore2;
     })
   ];
 
