@@ -1,0 +1,21 @@
+# gitleaks allowlist (one fingerprint per line: commit:file:rule:line).
+# Found by the weekly full-history Secret Scanning run (2026-12-21).
+
+# False positives: a sops key NAME, not a secret.
+e9ab7332829ae6ffe215be15a95a3b31606f8c46:hosts/darwin/default.nix:generic-api-key:72
+e9ab7332829ae6ffe215be15a95a3b31606f8c46:modules/users/xrs444.nix:generic-api-key:56
+
+# False positive: BEGIN PRIVATE KEY line inside a comment (placeholder body).
+49281d392dcdc596fd378fa3db01d7cf9c2af01d:hosts/nixos/xsvr2/offsite-backup.nix:private-key:31
+
+# False positive: truncated example token (contains a literal "...").
+adbcc912cbf61e1675e5fbb84b444b9abf9759d6:docs/homeassistant-prometheus-setup.md:generic-api-key:126
+
+# Real secret, ROTATED: Omada MCP client secret (2026-12-21). Value is dead.
+99d08d8dcb93c4a63eb47ec755842289efda7d4e:homemanager/users/xrs444/default.nix:generic-api-key:158
+eff02b0a1b3083de740622a15a6dbb3ade3f948c:homemanager/users/xrs444/default.nix:generic-api-key:183
+196115922bf645ee03c6a9adb077e15535a374b0:homemanager/users/xrs444/default.nix:generic-api-key:164
+
+# Real secret, rotation believed done but UNVERIFIED (xdt1-t offline): OBS websocket password.
+# Verify once xdt1-t is back, then this entry is just history. Tracked on the projects board.
+77961b58ac223928094c7eb299ed43ec32517b42:configimports/obs/obs-studio/plugin_config/obs-websocket/config.json:generic-api-key:6
