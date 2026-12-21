@@ -378,9 +378,10 @@ jobs:
           REMOTE_HOSTS=(xsvr2 xsvr3 xsvr4 xcomm1 xts1 xidm1 xpbx1 xlt1-t-vnixos xdt1-t xlt2-s vocibuild)
           # xlt2-s is a laptop that's only powered on when in use (unlike xcomm1,
           # which reliably wakes via WoWLAN) — being unreachable here is expected,
-          # not a failure. Hosts in this list get a visible SKIPPED note instead of
+          # not a failure. xdt1-t and xlt1-t-vnixos are also often powered off.
+          # Hosts in this list get a visible SKIPPED note instead of
           # counting toward DEPLOY_FAILED / the job's exit code.
-          OPTIONAL_HOSTS=(xlt2-s)
+          OPTIONAL_HOSTS=(xlt2-s xdt1-t xlt1-t-vnixos)
           read -ra FAILED_HOSTS <<< "${BUILD_FAILED_HOSTS:-}"
           DEPLOY_FAILED=()
           SKIPPED=()
