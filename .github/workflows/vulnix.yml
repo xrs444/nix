@@ -157,19 +157,23 @@ jobs:
 
       # One card per package with a CVE >= CARD_MIN_CVSS on the Hermes-T `ops`
       # board, via the Windmill script f/sre/vulnix-kanban (flux repo).
-      # Needs the WINDMILL_VULNIX_TOKEN repo secret; skipped without it.
+      # Token comes from sops on the runner (sops.secrets.windmill_vulnix_token in
+      # modules/services/github-runner, secrets/windmill-vulnix-token.yaml), not a
+      # GitHub repo secret. Missing file is a hard failure: a silent skip is how the
+      # feed went unnoticed from 2026-12-03.
       - name: Feed Hermes-T kanban
         if: steps.scan.outcome == 'success'
         env:
-          WINDMILL_TOKEN: ${{ secrets.WINDMILL_VULNIX_TOKEN }}
+          WINDMILL_TOKEN_FILE: /run/secrets/windmill_vulnix_token
           CARD_MIN_CVSS: "9"
           SCAN_ERRORS: ${{ steps.scan.outputs.errors }}
         run: |
           set -uo pipefail
-          if [ -z "$WINDMILL_TOKEN" ]; then
-            echo "::warning::WINDMILL_VULNIX_TOKEN not set; no kanban cards written"
-            exit 0
+          if [ ! -r "$WINDMILL_TOKEN_FILE" ]; then
+            echo "::error::$WINDMILL_TOKEN_FILE missing or unreadable; deploy xsvr1 with the windmill_vulnix_token sops secret"
+            exit 1
           fi
+          WINDMILL_TOKEN=$(cat "$WINDMILL_TOKEN_FILE")
           RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           # complete=false (some host failed) stops the script archiving cards
           # for packages that were merely not scanned.

@@ -15,6 +15,16 @@ lib.mkIf hasRole {
     key = "github_runner_token";
   };
 
+  # Windmill API token for the Vulnix workflow's "Feed Hermes-T kanban" step
+  # (POSTs findings to f/sre/vulnix-kanban). Read from /run/secrets by the runner
+  # (user builder; ReadOnlyPaths includes /run/secrets), so no GitHub repo secret.
+  sops.secrets.windmill_vulnix_token = {
+    sopsFile = ../../../secrets/windmill-vulnix-token.yaml;
+    key = "windmill_vulnix_token";
+    owner = "builder";
+    mode = "0400";
+  };
+
   # Oneshot service that applies the xsvr1 NixOS config from the current checkout.
   #
   # Triggered by the path unit below — no polkit or systemctl call from the builder
