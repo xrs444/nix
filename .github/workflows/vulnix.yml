@@ -34,7 +34,8 @@ jobs:
           # (~/.cache/nix/tarball-cache) is shared by every workflow on this runner
           # and, once corrupted, fails every host with "error: opening Git
           # repository ... could not find repository" until cleared (vulnix run 7,
-          # 2026-12-21: all 12 hosts). Clear it and retry once.
+          # 2026-12-21: all 12 hosts). The same corruption shows up under
+          # gitv3/<hash> too (run 51132803092, xlt2-s). Clear both and retry once.
           for attempt in 1 2; do
             WARM_LOG=$(mktemp)
             if nix flake metadata --no-write-lock-file >"$WARM_LOG" 2>&1; then
@@ -42,10 +43,10 @@ jobs:
               break
             fi
             if [ "$attempt" -eq 1 ] && grep -q \
-                 'opening Git repository.*tarball-cache.*could not find repository' \
+                 'opening Git repository.*could not find repository' \
                  "$WARM_LOG"; then
-              echo "tarball-cache corrupted — clearing and retrying once"
-              rm -rf "$HOME/.cache/nix/tarball-cache"
+              echo "nix git cache corrupted — clearing and retrying once"
+              rm -rf "$HOME/.cache/nix/tarball-cache" "$HOME/.cache/nix/gitv3"
               rm -f "$WARM_LOG"
               continue
             fi
@@ -76,9 +77,30 @@ jobs:
           ERRORS=()
           for host in "${HOSTS[@]}"; do
             echo "=== $host ==="
-            if ! TOP=$(timeout 150m nix build --no-link --print-out-paths \
-                 --max-silent-time 1800 \
-                 ".#nixosConfigurations.$host.config.system.build.toplevel"); then
+            # The nix git cache can be corrupted mid-run (xlt2-s, run 51132803092,
+            # ~55 min in, after the warm-up step had passed), so retry once per
+            # host after clearing it. stderr goes to a file so it can be checked.
+            BUILD_LOG=$(mktemp)
+            TOP=""
+            for attempt in 1 2; do
+              if TOP=$(timeout 150m nix build --no-link --print-out-paths \
+                   --max-silent-time 1800 \
+                   ".#nixosConfigurations.$host.config.system.build.toplevel" 2>"$BUILD_LOG"); then
+                cat "$BUILD_LOG" >&2
+                break
+              fi
+              cat "$BUILD_LOG" >&2
+              TOP=""
+              if [ "$attempt" -eq 1 ] && grep -q \
+                   'opening Git repository.*could not find repository' "$BUILD_LOG"; then
+                echo "$host: nix git cache corrupted — clearing and retrying once"
+                rm -rf "$HOME/.cache/nix/tarball-cache" "$HOME/.cache/nix/gitv3"
+                continue
+              fi
+              break
+            done
+            rm -f "$BUILD_LOG"
+            if [ -z "$TOP" ]; then
               ERRORS+=("$host: build failed")
               continue
             fi
