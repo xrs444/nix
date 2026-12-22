@@ -49,6 +49,17 @@ let
         net.k8s
       ];
     }
+    # 3D print library (Printventory + sorter). Every client maps to xrs444 (uid 1003,
+    # gid 977 on xsvr1), so root containers can write without no_root_squash.
+    {
+      path = "/export/zfs/documents/3dprints";
+      clients = [
+        net.ciliumLb
+        net.k8s
+      ];
+      squash = "all_squash";
+      extra = ",anonuid=1003,anongid=977";
+    }
     {
       path = "/export/zfs/media/ingest";
       clients = [
@@ -396,6 +407,15 @@ in
       requires = [ "zfs-mount.service" ];
     }
     {
+      what = "/zfs/documents/3dprints";
+      where = "/export/zfs/documents/3dprints";
+      type = "none";
+      options = "bind";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "zfs-mount.service" ];
+      requires = [ "zfs-mount.service" ];
+    }
+    {
       what = "/zfs/media/ingest";
       where = "/export/zfs/media/ingest";
       type = "none";
@@ -658,6 +678,7 @@ in
       chmod 755 /zfs/systembackups/samba-dc
       mkdir -p /export/zfs/devicebackups
       mkdir -p /export/zfs/documents/photos
+      mkdir -p /export/zfs/documents/3dprints
       mkdir -p /export/zfs/media/ingest
       mkdir -p /export/zfs/media/movies
       mkdir -p /export/zfs/media/tvshows
@@ -949,6 +970,17 @@ in
         "valid users" = "scanner xrs444 samantha rowan greyson";
         "create mask" = "0664";
         "directory mask" = "0775";
+      };
+      # ---- 3D print library: opened from Bambu Studio on xlt1-t / xdt1-t.
+      "3dprints" = {
+        "path" = "/zfs/documents/3dprints";
+        "browseable" = "yes";
+        "read only" = "no";
+        "guest ok" = "no";
+        "valid users" = "xrs444";
+        "force user" = "xrs444";
+        "create mask" = "0644";
+        "directory mask" = "0755";
       };
       # ---- Distribution share: arbitrary files (fonts, etc.) kept out of git.
       #      Writable here over SMB for xrs444 only; exported read-only over NFS
