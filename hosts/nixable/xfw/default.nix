@@ -623,6 +623,63 @@ in {
           when = "dnsmasq_conf.changed";
           tags = ["dnsmasq"];
         }
+        {
+          # On 2026-12-21 10:45:23 something wiped the ip rules on xfw; tailscaled
+          # restored the rules but left routing table 52 EMPTY, so tailnet
+          # traffic (e.g. vocibuild 100.104.72.47, the aarch64 builder) left via
+          # the WAN and died at the ISP's CGNAT until the container was restarted
+          # by hand. This restarts it automatically in that state.
+          name = "Deploy Tailscale route watchdog script";
+          "ansible.builtin.copy" = {
+            dest = "${tailscaleComposeDir}/route-watchdog.sh";
+            owner = "pi";
+            group = "pi";
+            mode = "0755";
+            content = ''
+              #!/bin/bash
+              # Deployed by nix/hosts/nixable/xfw/default.nix. Run from cron every minute.
+              # Restarts the tailscale container when routing table 52 has no routes
+              # (and the container is running). At most one restart per 30 minutes.
+              export PATH=/usr/sbin:/sbin:/usr/bin:/bin
+              STAMP=/tmp/tailscale-route-watchdog.last
+              [ "$(ip -4 route show table 52 | wc -l)" -gt 0 ] && exit 0
+              [ "$(sudo -n docker inspect -f '{{.State.Running}}' tailscale 2>/dev/null)" = "true" ] || exit 0
+              if [ -f "$STAMP" ] && [ $(( $(date +%s) - $(stat -c %Y "$STAMP") )) -lt 1800 ]; then exit 0; fi
+              touch "$STAMP"
+              logger -t tailscale-route-watchdog "table 52 empty; restarting tailscale container"
+              sudo -n docker restart tailscale
+            '';
+          };
+          tags = ["tailscale-watchdog"];
+        }
+        {
+          name = "Schedule Tailscale route watchdog (pi crontab, every minute)";
+          "ansible.builtin.cron" = {
+            name = "tailscale-route-watchdog";
+            user = "pi";
+            minute = "*";
+            job = "${tailscaleComposeDir}/route-watchdog.sh";
+          };
+          tags = ["tailscale-watchdog"];
+        }
+        {
+          # Firewalla owns the pi crontab and may rewrite it; re-add our line on
+          # every boot (idempotent) so the watchdog cannot silently disappear.
+          name = "Deploy boot hook that re-adds the Tailscale route watchdog cron entry";
+          "ansible.builtin.copy" = {
+            dest = "/home/pi/.firewalla/config/post_main.d/start_tailscale_z_route_watchdog.sh";
+            owner = "pi";
+            group = "pi";
+            mode = "0755";
+            content = ''
+              #!/bin/bash
+              # Deployed by nix/hosts/nixable/xfw/default.nix. Safe to re-run.
+              JOB="* * * * * ${tailscaleComposeDir}/route-watchdog.sh"
+              ( crontab -l 2>/dev/null | grep -vF route-watchdog.sh; echo "$JOB" ) | crontab -
+            '';
+          };
+          tags = ["tailscale-watchdog"];
+        }
       ];
     }
   ];
