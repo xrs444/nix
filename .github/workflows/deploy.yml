@@ -77,10 +77,10 @@ jobs:
               break
             fi
             if [ "$attempt" -eq 1 ] && grep -q \
-                 'opening Git repository.*tarball-cache.*could not find repository' \
+                 'opening Git repository.*could not find repository' \
                  "$WARM_LOG"; then
-              echo "tarball-cache corrupted — clearing and retrying once"
-              rm -rf "$HOME/.cache/nix/tarball-cache"
+              echo "nix git cache corrupted — clearing and retrying once"
+              rm -rf "$HOME/.cache/nix/tarball-cache" "$HOME/.cache/nix/gitv3"
               rm -f "$WARM_LOG"
               continue
             fi
@@ -207,10 +207,10 @@ jobs:
                 # dir is owned by the runner's own `builder` user, so clearing
                 # it needs no sudo/human intervention.
                 if [ $BUILD_RC -ne 0 ] && [ "$attempt" -eq 1 ] && grep -q \
-                     'opening Git repository.*tarball-cache.*could not find repository' \
+                     'opening Git repository.*could not find repository' \
                      "$BUILD_LOG"; then
-                  echo "$(ts) [$group] $host: tarball-cache corrupted — clearing and retrying once"
-                  rm -rf "$HOME/.cache/nix/tarball-cache"
+                  echo "$(ts) [$group] $host: nix git cache corrupted — clearing and retrying once"
+                  rm -rf "$HOME/.cache/nix/tarball-cache" "$HOME/.cache/nix/gitv3"
                   rm -f "$BUILD_LOG"
                   continue
                 fi

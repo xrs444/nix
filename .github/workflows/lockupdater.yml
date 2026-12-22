@@ -255,10 +255,10 @@ jobs:
               2>&1 | tee "$BUILD_LOG"
             BUILD_RC=${PIPESTATUS[0]}
             if [ $BUILD_RC -ne 0 ] && [ "$attempt" -eq 1 ] && grep -q \
-                 'opening Git repository.*tarball-cache.*could not find repository' \
+                 'opening Git repository.*could not find repository' \
                  "$BUILD_LOG"; then
-              echo "${{ matrix.host }}: tarball-cache corrupted — clearing and retrying once"
-              rm -rf "$HOME/.cache/nix/tarball-cache"
+              echo "${{ matrix.host }}: nix git cache corrupted — clearing and retrying once"
+              rm -rf "$HOME/.cache/nix/tarball-cache" "$HOME/.cache/nix/gitv3"
               rm -f "$BUILD_LOG"
               continue
             fi
