@@ -640,10 +640,11 @@ in {
               # Deployed by nix/hosts/nixable/xfw/default.nix. Run from cron every minute.
               # Restarts the tailscale container when routing table 52 has no routes
               # (and the container is running). At most one restart per 30 minutes.
+              # No double braces here: ansible templates this file with Jinja.
               export PATH=/usr/sbin:/sbin:/usr/bin:/bin
               STAMP=/tmp/tailscale-route-watchdog.last
               [ "$(ip -4 route show table 52 | wc -l)" -gt 0 ] && exit 0
-              [ "$(sudo -n docker inspect -f '{{.State.Running}}' tailscale 2>/dev/null)" = "true" ] || exit 0
+              [ -n "$(sudo -n docker ps -q -f name='^tailscale$' -f status=running 2>/dev/null)" ] || exit 0
               if [ -f "$STAMP" ] && [ $(( $(date +%s) - $(stat -c %Y "$STAMP") )) -lt 1800 ]; then exit 0; fi
               touch "$STAMP"
               logger -t tailscale-route-watchdog "table 52 empty; restarting tailscale container"
@@ -653,18 +654,10 @@ in {
           tags = ["tailscale-watchdog"];
         }
         {
-          name = "Schedule Tailscale route watchdog (pi crontab, every minute)";
-          "ansible.builtin.cron" = {
-            name = "tailscale-route-watchdog";
-            user = "pi";
-            minute = "*";
-            job = "${tailscaleComposeDir}/route-watchdog.sh";
-          };
-          tags = ["tailscale-watchdog"];
-        }
-        {
-          # Firewalla owns the pi crontab and may rewrite it; re-add our line on
-          # every boot (idempotent) so the watchdog cannot silently disappear.
+          # Owns the watchdog's pi crontab line (the playbook runs this hook right
+          # after deploying it, and Firewalla runs it on every boot). Idempotent:
+          # Firewalla owns the pi crontab and may rewrite it, so re-adding on boot
+          # keeps the watchdog from silently disappearing.
           name = "Deploy boot hook that re-adds the Tailscale route watchdog cron entry";
           "ansible.builtin.copy" = {
             dest = "/home/pi/.firewalla/config/post_main.d/start_tailscale_z_route_watchdog.sh";
@@ -675,9 +668,19 @@ in {
               #!/bin/bash
               # Deployed by nix/hosts/nixable/xfw/default.nix. Safe to re-run.
               JOB="* * * * * ${tailscaleComposeDir}/route-watchdog.sh"
-              ( crontab -l 2>/dev/null | grep -vF route-watchdog.sh; echo "$JOB" ) | crontab -
+              ( crontab -l 2>/dev/null | grep -vF route-watchdog; echo "$JOB" ) | crontab -
             '';
           };
+          tags = ["tailscale-watchdog"];
+        }
+        {
+          name = "Install the Tailscale route watchdog cron entry now (don't wait for a reboot)";
+          "ansible.builtin.command" = {
+            # runuser, not become_user: ansible cannot hand temp files to an
+            # unprivileged become_user here (no acl package on Firewalla).
+            cmd = "runuser -u pi -- /home/pi/.firewalla/config/post_main.d/start_tailscale_z_route_watchdog.sh";
+          };
+          changed_when = true;
           tags = ["tailscale-watchdog"];
         }
       ];
