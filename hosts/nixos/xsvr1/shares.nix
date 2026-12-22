@@ -981,6 +981,11 @@ in
         "force user" = "xrs444";
         "create mask" = "0644";
         "directory mask" = "0755";
+        # Keep macOS metadata in xattrs; "._" files would show up as junk models.
+        "vfs objects" = "catia fruit streams_xattr";
+        "fruit:metadata" = "stream";
+        "veto files" = "/._*/.DS_Store/";
+        "delete veto files" = "yes";
       };
       # ---- Distribution share: arbitrary files (fonts, etc.) kept out of git.
       #      Writable here over SMB for xrs444 only; exported read-only over NFS
