@@ -80,12 +80,6 @@
       "booklore-admin" = {
         members = [ "admins" ];
       };
-      "manyfold" = {
-        members = [ "users" ];
-      };
-      "manyfold-admin" = {
-        members = [ "admins" ];
-      };
       "termix" = {
         members = [ "users" ];
       };
@@ -448,26 +442,6 @@
             ];
           };
         };
-        "oauth2_manyfold" = {
-          displayName = "Manyfold";
-          originUrl = "https://manyfold.xrs444.net";
-          originLanding = "https://manyfold.xrs444.net";
-          allowInsecureClientDisablePkce = true;
-          preferShortUsername = true;
-          basicSecretFile = "/run/secrets/kanidm_oauth2_manyfold_secret";
-          scopeMaps = {
-            "manyfold" = [
-              "openid"
-              "profile"
-              "email"
-            ];
-            "manyfold-admin" = [
-              "openid"
-              "profile"
-              "email"
-            ];
-          };
-        };
         "oauth2_windmill" = {
           displayName = "Windmill";
           originUrl = "https://windmill.xrs444.net";
@@ -696,7 +670,7 @@
         mailAddresses = [ "monitoring@xrs444.net" ];
         groups = [
           "users"          # covers paperless, mealie, netbox, immich, romm, audiobookshelf,
-                           # booklore, manyfold, matrix, termix, warpgate, windmill, linkwarden
+                           # booklore, matrix, termix, warpgate, windmill, linkwarden
           "seatable-admin" # seatable only has seatable-admin in its scopeMap
           "longhorn-admin" # longhorn only has longhorn-admin in its scopeMap
         ];

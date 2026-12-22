@@ -98,7 +98,6 @@ in
             booklore = "kanidm_oauth2_booklore_secret";
             seatable = "oauth2_seatable_secret";
             termix = "oauth2_termix_secret";
-            manyfold = "oauth2_manyfold_secret";
             windmill = "oauth2_windmill_secret";
             hermes_t = "oauth2_hermes_t_secret";
             hermes_s = "oauth2_hermes_s_secret";
@@ -308,7 +307,6 @@ in
           add_redirect oauth2_booklore "https://booklore.xrs444.net/login/oauth2/code/kanidm"
           add_redirect oauth2_seatable "https://seatable.xrs444.net/oauth/callback/"
           add_redirect oauth2_termix    "https://termix.xrs444.net/users/oidc/callback"
-          add_redirect oauth2_manyfold  "https://manyfold.xrs444.net/users/auth/openid_connect/callback"
           add_redirect oauth2_windmill  "https://windmill.xrs444.net/user/login_callback/kanidm"
           add_redirect oauth2_hermes_t  "https://hermes-t.xrs444.net/auth/callback"
           add_redirect oauth2_hermes_s  "https://hermes-s.xrs444.net/auth/callback"

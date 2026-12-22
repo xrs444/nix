@@ -50,13 +50,6 @@ let
       ];
     }
     {
-      path = "/export/zfs/documents/manyfold";
-      clients = [
-        net.ciliumLb
-        net.k8s
-      ];
-    }
-    {
       path = "/export/zfs/media/ingest";
       clients = [
         net.ciliumLb
@@ -361,7 +354,7 @@ in
   #   - media/games and ingest/games — romm's Dockerfile has no USER directive and no
   #     PUID/PGID support, so it is root-only upstream.
   #   - the Scanopy daemon config export below — its container runs as root (--privileged).
-  # Other consumers that needed work to tolerate root_squash (borgwarehouse, manyfold,
+  # Other consumers that needed work to tolerate root_squash (borgwarehouse,
   # jellyfin, audiobookshelf, paperless-ngx) were fixed app-side in flux in H2 batch 2;
   # syncthing's entrypoint chown is non-recursive and error-tolerant, so it needed nothing.
   # documents/photos is not in `exports` at all: it is a bind mount of /zfs/documents/photos
@@ -387,15 +380,6 @@ in
     {
       what = "/zfs/devicebackups";
       where = "/export/zfs/devicebackups";
-      type = "none";
-      options = "bind";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "zfs-mount.service" ];
-      requires = [ "zfs-mount.service" ];
-    }
-    {
-      what = "/zfs/documents/manyfold";
-      where = "/export/zfs/documents/manyfold";
       type = "none";
       options = "bind";
       wantedBy = [ "multi-user.target" ];
@@ -673,7 +657,6 @@ in
       chown root:root /zfs/systembackups/samba-dc
       chmod 755 /zfs/systembackups/samba-dc
       mkdir -p /export/zfs/devicebackups
-      mkdir -p /export/zfs/documents/manyfold
       mkdir -p /export/zfs/documents/photos
       mkdir -p /export/zfs/media/ingest
       mkdir -p /export/zfs/media/movies
