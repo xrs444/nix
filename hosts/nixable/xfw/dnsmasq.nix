@@ -12,7 +12,7 @@ let
     "apprise" "atuin" "audiobookshelf" "booklore" "borgwarehouse" "cups"
     "crafty" "loki" "garage" "home" "immich" "jellyfin" "jitsi"
     "linkwarden" "longhorn" "lubelogger" "mealie"
-    "netbox" "seatable" "ntfy" "paperless" "romm" "rustdesk" "s3" "tdarr"
+    "netbox" "seatable" "ntfy" "paperless" "printventory" "romm" "rustdesk" "s3" "tdarr"
     "traefik" "warpgate" "termix" "syncthing" "radarr" "sonarr"
     "lidarr" "grafana" "prometheus" "windmill" "hermes-t" "hermes-s"
     "hindsight" "hermes-k" "vikunja" "radicale" "mcp" "scanopy" "supernote"

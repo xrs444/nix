@@ -80,6 +80,9 @@
       "booklore-admin" = {
         members = [ "admins" ];
       };
+      "printventory" = {
+        members = [ "admins" ];
+      };
       "termix" = {
         members = [ "users" ];
       };
@@ -268,6 +271,22 @@
           basicSecretFile = "/run/secrets/kanidm_oauth2_traefik_secret";
           scopeMaps = {
             "admins" = [
+              "openid"
+              "profile"
+              "email"
+              "groups"
+            ];
+          };
+        };
+        "oauth2_printventory" = {
+          displayName = "Printventory";
+          originUrl = "https://printventory.xrs444.net";
+          originLanding = "https://printventory.xrs444.net";
+          preferShortUsername = true;
+          basicSecretFile = "/run/secrets/kanidm_oauth2_printventory_secret";
+          # oauth2-proxy sends PKCE (code-challenge-method=S256), so enforcement stays on.
+          scopeMaps = {
+            "printventory" = [
               "openid"
               "profile"
               "email"

@@ -107,6 +107,7 @@ in
             craftycontroller = "oauth2_craftycontroller_secret";
             scanopy = "kanidm_oauth2_scanopy_secret";
             borgwarehouse = "oauth2_borgwarehouse_secret";
+            printventory = "oauth2_printventory_secret";
             dashy = "oauth2_dashy_secret";
           };
 
@@ -292,6 +293,7 @@ in
           }
 
           add_redirect oauth2_traefik   "https://traefik.xrs444.net/oauth2/callback"
+          add_redirect oauth2_printventory "https://printventory.xrs444.net/oauth2/callback"
           add_redirect oauth2_dashy     "https://home.xrs444.net/oauth2/callback"
           add_redirect oauth2_longhorn  "https://longhorn.xrs444.net/oauth2/callback"
           add_redirect oauth2_paperless "https://paperless.xrs444.net/accounts/oidc/kanidm/login/callback/"
