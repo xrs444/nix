@@ -25,7 +25,6 @@
     casks = [
       { name = "nikitabobko/tap/aerospace"; args = { no_quarantine = true; }; }
       "fenio/tap/anylinuxfs-gui"
-      "balenaetcher"
       "bambu-studio"
       "batteryboi"
       "beeper"
