@@ -30,6 +30,7 @@
       "beeper"
       "betterdisplay"
       "elgato-stream-deck"
+      "ferdium" # nixpkgs package is Linux-only; syncs via ferdium.xrs444.net
       "firefox"
       "wezterm"
       "google-drive"

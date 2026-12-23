@@ -328,6 +328,8 @@ in
   # started evaluating this config for real instead of it being an
   # unbuilt standalone homeConfigurations output.
   ++ lib.optional (pkgs.stdenv.hostPlatform.system == "x86_64-linux") insync
+  # Ferdium: xdt1-t only here; xlt1-t uses the Homebrew cask (brew-packages.nix).
+  ++ lib.optional isXdt1t ferdium
   # wimlib pulls in syslinux on Linux (for mkwinpeimg), which nixpkgs only
   # supports on i686-linux/x86_64-linux — evaluating it on aarch64-linux
   # (xlt1-t-vnixos) throws "not available on the requested hostPlatform".
