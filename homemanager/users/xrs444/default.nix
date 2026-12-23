@@ -225,6 +225,8 @@ in
     ./shell/fish.nix
     # Secondary interactive shell; fish remains the login shell (users.users.xrs444.shell).
     ./shell/nushell.nix
+  ] ++ lib.optionals hasHermesCli [
+    ../../common/print-router # workstations only (xlt1-t, xdt1-t)
   ] ++ lib.optionals isXdt1t [
     ./apps/obs.nix
     ./apps/rip.nix
