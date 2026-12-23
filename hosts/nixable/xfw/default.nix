@@ -176,7 +176,7 @@ in {
                 daemon:
                   # Pinned to match the server version deployed in flux
                   # (apps/services/scanopy) — bump both together.
-                  image: ghcr.io/scanopy/scanopy/daemon:v0.17.9
+                  image: ghcr.io/scanopy/scanopy/daemon:v0.20.6
                   container_name: scanopy-daemon
                   # host networking is required: the daemon must see every
                   # bond0.<vlan> interface to scan those segments.
