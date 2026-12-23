@@ -23,7 +23,7 @@
     # deploy-rs's activate-rs build doesn't hit the dead endpoint (bug: CI run
     # 33146595655, all 4 aarch64 host deploys failed on this).
     deploy-rs.inputs.nixpkgs.follows = "nixpkgs";
-    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/0";
+    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
     fh.url = "https://flakehub.com/f/DeterminateSystems/fh/0";
     home-manager.url = "github:nix-community/home-manager/release-26.11";
     # Use main branch which has fix for nix-dev path issue
