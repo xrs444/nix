@@ -40,3 +40,7 @@ comment = "Patched by nixpkgs (CVE patches in the derivation)"
 ["lapack-3"]
 cve = ["CVE-2021-4048"]
 comment = "Wrapper version; underlying LAPACK/OpenBLAS is past 3.10.0"
+
+["brotli-1.2.1-fish-completions"]
+cve = ["CVE-2026-111497"]
+comment = "Generated shell completions for brotli 1.2.1; same false positive"
