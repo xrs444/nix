@@ -15,7 +15,7 @@ let
     "netbox" "seatable" "ntfy" "paperless" "printventory" "romm" "rustdesk" "s3" "tdarr"
     "traefik" "warpgate" "termix" "syncthing" "radarr" "sonarr"
     "lidarr" "grafana" "prometheus" "windmill" "hermes-t" "hermes-s"
-    "hindsight" "hermes-k" "vikunja" "radicale" "mcp" "scanopy" "supernote"
+    "hindsight" "hermes-k" "vikunja" "radicale" "mcp" "scanopy" "supernote" "ferdium"
   ];
 
   # name (FQDN) -> IP, for everything not behind Traefik
