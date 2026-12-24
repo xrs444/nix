@@ -7,3 +7,36 @@
 # cve = ["CVE-2024-0000"]
 # until = "2027-01-01"
 # comment = "Only affects feature X, which we don't enable"
+
+# Triaged 2026-12-23. vulnix matches on name and version only.
+["bolt"]
+cve = ["CVE-2021-27367", "CVE-2022-31321", "CVE-2023-5214", "CVE-2025-34086"]
+comment = "Bolt CMS / Puppet Bolt, not the Thunderbolt device manager"
+
+["orc"]
+cve = ["CVE-2025-47436"]
+comment = "Apache ORC, not GStreamer ORC"
+
+["snappy"]
+cve = ["CVE-2023-28115", "CVE-2023-41330"]
+comment = "KnpLabs snappy (PHP), not Google snappy"
+
+["shellcheck"]
+cve = ["CVE-2021-28794"]
+comment = "VS Code ShellCheck extension, not shellcheck itself"
+
+["zlib"]
+cve = ["CVE-2026-27820", "CVE-2023-6992"]
+comment = "CVE-2026-27820 is the Ruby zlib gem; CVE-2023-6992 is CVSS 4.0, Cloudflare's zlib fork"
+
+["brotli-1.2.1"]
+cve = ["CVE-2026-111497"]
+comment = "Affects 1.0.3 through 1.2.0"
+
+["inetutils-2.7"]
+cve = ["CVE-2026-24061", "CVE-2026-28372", "CVE-2026-32746"]
+comment = "Patched by nixpkgs (CVE patches in the derivation)"
+
+["lapack-3"]
+cve = ["CVE-2021-4048"]
+comment = "Wrapper version; underlying LAPACK/OpenBLAS is past 3.10.0"
