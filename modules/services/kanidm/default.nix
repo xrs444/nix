@@ -331,7 +331,7 @@ in
       system.activationScripts.kanidm-oauth2-redirect-urls = {
         text = ''
           echo "Scheduling kanidm-oauth2-redirect-urls restart to re-apply OAuth2 redirect URLs..."
-          systemctl restart --no-block kanidm-oauth2-redirect-urls.service || true
+          ${pkgs.systemd}/bin/systemctl restart --no-block kanidm-oauth2-redirect-urls.service || true
         '';
         deps = [ "setupSecrets" ];
       };
