@@ -2,7 +2,8 @@ name: Flake Lock Updater
 
 on:
   schedule:
-    - cron: '30 3 * * THU'
+    # SUN run picks up an update that was still waiting on the binary cache on THU
+    - cron: '30 3 * * THU,SUN'
   workflow_dispatch:
 
 env:
@@ -224,6 +225,8 @@ jobs:
       needs.check-cache.outputs.ready == 'true'
     runs-on: [self-hosted, nixos, builder]
     timeout-minutes: 360
+    # xlt1-t-vnixos is an optional VM: its failure must not block the PR
+    continue-on-error: ${{ matrix.host == 'xlt1-t-vnixos' }}
     strategy:
       matrix:
         host: [xsvr1, xsvr2, xsvr3, xsvr4, xcomm1, xts1, xidm1, xpbx1, xlt1-t-vnixos, vocibuild]
@@ -306,20 +309,25 @@ jobs:
             echo "Check individual job results in the Actions UI"
           fi
 
+      # gh instead of peter-evans/create-pull-request: the branch is already
+      # pushed and checked out, so it only needs a PR opened against main.
       - name: Create Pull Request
         if: steps.results.outputs.all_succeeded == 'true'
-        uses: peter-evans/create-pull-request@v8
-        with:
-          branch: flake-lock-update
-          title: "chore: update flake.lock"
-          body: |
-            Automated flake.lock update.
-
-            All 9 hosts built and cached successfully on xsvr1:
-            `xsvr1 xsvr2 xsvr3 xsvr4 xcomm1 xts1 xidm1 xpbx1 xlt1-t-vnixos`
-          labels: |
-            dependencies
-            automated
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OPEN=$(gh pr list --head flake-lock-update --base main --state open --json number --jq length)
+          if [ "$OPEN" -gt 0 ]; then
+            echo "A PR for flake-lock-update is already open."
+            exit 0
+          fi
+          BODY=$(printf '%s\n\n%s\n%s\n\n%s' \
+            "Automated flake.lock update." \
+            "All required hosts built and cached on xsvr1:" \
+            "xsvr1 xsvr2 xsvr3 xsvr4 xcomm1 xts1 xidm1 xpbx1 vocibuild" \
+            "xlt1-t-vnixos is optional and may have failed; check the run.")
+          gh pr create --base main --head flake-lock-update \
+            --title "chore: update flake.lock" --body "$BODY"
 
   notify-build-result:
     name: Notify Build Result
@@ -332,7 +340,7 @@ jobs:
         run: |
           curl -f --show-error --http1.1 --max-time 10 -X POST https://apprise.xrs444.net/notify/apprise \
             -H "Content-Type: application/json" \
-            -d '{"title":"Flake Update: Build Complete","body":"All 10 hosts built and cached. PR created.","type":"success","tag":"critical-infra"}' || true
+            -d '{"title":"Flake Update: Build Complete","body":"All required hosts built and cached. PR created.","type":"success","tag":"critical-infra"}' || true
 
       - name: Notify build failure
         if: needs.create-pr.outputs.all_succeeded == 'false'
