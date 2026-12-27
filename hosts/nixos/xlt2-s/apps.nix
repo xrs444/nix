@@ -18,6 +18,17 @@
 
   environment.systemPackages = [ pkgs.harper ];
 
+  # Soomfon Stream Controller SE (USB 1500:3001), driven by the
+  # 4ndv/opendeck-akp03 OpenDeck plugin. The Flatpak can't install udev rules.
+  # Must be a rules file numbered below 73 for uaccess to apply, so not
+  # services.udev.extraRules.
+  services.udev.packages = [
+    (pkgs.writeTextDir "lib/udev/rules.d/40-opendeck-akp03.rules" ''
+      SUBSYSTEM=="usb", ATTRS{idVendor}=="1500", ATTRS{idProduct}=="3001", MODE="0660", TAG+="uaccess"
+      KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1500", ATTRS{idProduct}=="3001", MODE="0660", TAG+="uaccess"
+    '')
+  ];
+
   # OpenDeck isn't in nixpkgs; Flathub is its supported distribution.
   services.flatpak = {
     enable = true;
