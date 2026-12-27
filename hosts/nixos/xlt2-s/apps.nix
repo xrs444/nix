@@ -16,6 +16,8 @@
     buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.sqlite ];
   });
 
+  home-manager.users.samantha.imports = [ ./opendeck-home.nix ];
+
   environment.systemPackages = [ pkgs.harper ];
 
   # Soomfon Stream Controller SE (USB 1500:3001), driven by the
