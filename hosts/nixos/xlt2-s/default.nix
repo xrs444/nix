@@ -7,6 +7,7 @@
     ../common/hardware-amd.nix
     ../common/audio-pipewire.nix
     ../common/boot.nix
+    ../common/ptouch.nix
     ./network.nix
     ./desktop.nix
     ./disks.nix
