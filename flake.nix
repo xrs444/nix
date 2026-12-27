@@ -61,6 +61,11 @@
     # ships its own flake (package + nixosModule), used on xlt2-s via
     # hosts/nixos/xlt2-s/apps.nix. Follows nixpkgs so it builds against the
     # same toolchain as the host (bun2nix follows too).
+    # Brother P-touch label printer CLI + GUI (not in nixpkgs). Used on
+    # xdt1-t and xlt2-s via hosts/nixos/common/ptouch.nix.
+    ptouch-rs.url = "github:vowstar/ptouch-rs";
+    ptouch-rs.inputs.nixpkgs.follows = "nixpkgs";
+
     handy.url = "github:cjpais/Handy";
     handy.inputs.nixpkgs.follows = "nixpkgs";
     handy.inputs.bun2nix.url = "github:nix-community/bun2nix/2.0.8"; # same as Handy declares; the nested overrides below otherwise leave it URL-less on CI
