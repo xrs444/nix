@@ -83,6 +83,14 @@
       "printventory" = {
         members = [ "admins" ];
       };
+      # Bambuddy: the family can sign in and queue prints; only bambuddy-admin
+      # (xrs444 alone) prints without approval.
+      "bambuddy" = {
+        members = [ "xrs444" "samantha" "rowan" "greyson" ];
+      };
+      "bambuddy-admin" = {
+        members = [ "xrs444" ];
+      };
       "termix" = {
         members = [ "users" ];
       };
@@ -287,6 +295,21 @@
           # oauth2-proxy sends PKCE (code-challenge-method=S256), so enforcement stays on.
           scopeMaps = {
             "printventory" = [
+              "openid"
+              "profile"
+              "email"
+              "groups"
+            ];
+          };
+        };
+        "oauth2_bambuddy" = {
+          displayName = "Bambuddy";
+          originUrl = "https://bambuddy.xrs444.net/api/v1/auth/oidc/callback";
+          originLanding = "https://bambuddy.xrs444.net";
+          preferShortUsername = true;
+          basicSecretFile = "/run/secrets/kanidm_oauth2_bambuddy_secret";
+          scopeMaps = {
+            "bambuddy" = [
               "openid"
               "profile"
               "email"

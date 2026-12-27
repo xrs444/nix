@@ -108,6 +108,7 @@ in
             scanopy = "kanidm_oauth2_scanopy_secret";
             borgwarehouse = "oauth2_borgwarehouse_secret";
             printventory = "oauth2_printventory_secret";
+            bambuddy = "oauth2_bambuddy_secret";
             dashy = "oauth2_dashy_secret";
           };
 
