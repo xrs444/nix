@@ -9,7 +9,7 @@ let
 
   # name (without .xrs444.net) -> Traefik LB IP
   traefikHosts = [
-    "apprise" "atuin" "audiobookshelf" "booklore" "borgwarehouse" "cups"
+    "apprise" "atuin" "audiobookshelf" "bambuddy" "booklore" "borgwarehouse" "cups"
     "crafty" "loki" "garage" "home" "immich" "jellyfin" "jitsi"
     "linkwarden" "longhorn" "lubelogger" "mealie"
     "netbox" "seatable" "ntfy" "paperless" "printventory" "romm" "rustdesk" "s3" "tdarr"
