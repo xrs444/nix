@@ -230,6 +230,7 @@ in
   ] ++ lib.optionals isXdt1t [
     ./apps/obs.nix
     ./apps/rip.nix
+    ../../common/apps/thunderbird-family
   ]
     ++ lib.optional (builtins.isString desktop) ../../common/desktop;
 

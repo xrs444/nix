@@ -30,6 +30,13 @@
     picture-options = "zoom";
   };
 
+  # GNOME Calendar opens calendar files. GNOME Contacts declares no file types,
+  # so it has no handler entry. The Radicale family account is added once in
+  # Settings > Online Accounts, since its password lives in the login keyring.
+  xdg.mimeApps.defaultApplications = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    "text/calendar" = "org.gnome.Calendar.desktop";
+  };
+
   home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     pkgs.vja
     pkgs.vikunja-desktop
