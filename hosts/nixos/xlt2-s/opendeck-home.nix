@@ -3,7 +3,7 @@
 let
   plugin = pkgs.fetchzip {
     url = "https://github.com/4ndv/opendeck-akp03/releases/download/v0.12.0/opendeck-akp03.plugin.zip";
-    hash = "sha256-OFDzSgpA+5GaezpCmIiay9hqs/NIwiOxyhiX3rK2Hj8=";
+    hash = "sha256-77+I4JuKWL+KIjVtVTu6qgSTnWGAqVTisYdBgaXEBYk=";
     stripRoot = false;
   };
   pluginDir = "st.lynx.plugins.opendeck-akp03.sdPlugin";
