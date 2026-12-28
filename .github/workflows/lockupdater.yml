@@ -296,7 +296,7 @@ jobs:
         id: results
         run: |
           # Get results from all matrix jobs
-          JOBS='${{ toJSON(needs.build-and-cache.result) }}'
+          JOBS='${{ needs.build-and-cache.result }}'
 
           if [ "$JOBS" = "success" ]; then
             echo "all_succeeded=true" >> "$GITHUB_OUTPUT"
