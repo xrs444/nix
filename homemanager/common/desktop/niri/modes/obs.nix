@@ -11,7 +11,7 @@ let
   '';
 
   hdmiGuard = pkgs.writeShellScript "obs-hdmi-guard" ''
-    TARGET_OUTPUT="HDMI-A-2"
+    TARGET_OUTPUT="DP-1"
     OBS_APP_ID="com.obsproject.Studio"
 
     until [ -S "$NIRI_SOCKET" ]; do sleep 0.5; done
@@ -61,7 +61,7 @@ in
 
   systemd.user.services.obs-hdmi-guard = {
     Unit = {
-      Description = "Evict non-OBS windows from HDMI-A-2";
+      Description = "Evict non-OBS windows from DP-1";
       After = [ "graphical-session.target" ];
       PartOf = [ "mode-obs.target" ];
     };

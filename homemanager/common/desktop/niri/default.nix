@@ -57,17 +57,22 @@
         // Minecraft: cropped rendering / cursor-to-UI misalignment on DP-5/DP-6
         // when they were scale 1.5). Scale 1.0 everywhere removes the bug at
         // the root instead of pinning individual apps to a scale-1.0 output.
-        // DP-1: 1600x1200 → logical 1600×1200
+        // GPU wiring: NVIDIA card has DP-5, DP-6 (4K Dells) and HDMI-A-2 (1600x1200
+        // Dell via HDMI extender); AMD card has DP-1 (1080p OBS monitoring feed).
+        // HDMI-A-2: 1600x1200 → logical 1600×1200
         // DP-5: 4K portrait (2160×3840 after 270° rotation) → logical 2160×3840
         // DP-6: 4K landscape (3840×2160) → logical 3840×2160
-        // HDMI-A-2: 1920×1080 → logical 1920×1080
-        output "DP-1" {
-            // Far left — 1600×1200, top edge aligns with DP-5
+        // DP-1: 1920×1080 → logical 1920×1080
+        output "HDMI-A-2" {
+            // Far left — 1600×1200, top edge aligns with DP-5. The extender's EDID
+            // only advertises 4K modes, so niri picks 3840x2160 unless a custom
+            // mode is set.
             position x=0 y=0
             transform "normal"
+            scale 1.0
         }
         output "DP-5" {
-            // Centre — 4K portrait; x = DP-1 logical width (1600)
+            // Centre — 4K portrait; x = HDMI-A-2 logical width (1600)
             // Explicit scale 1.0 required — niri auto-picks ~1.5 for this 27" 4K
             // panel's DPI when no scale is set, it does NOT default to 1.0.
             position x=1600 y=0
@@ -83,11 +88,12 @@
             transform "normal"
             scale 1.0
         }
-        output "HDMI-A-2" {
-            // OBS output — below DP-1, bottom edge aligns with DP-5
-            // y = DP-5 logical height − HDMI-A-2 logical height = 3840 − 1080 = 2760
+        output "DP-1" {
+            // OBS monitoring feed (AMD) — below HDMI-A-2, bottom edge aligns with DP-5
+            // y = DP-5 logical height − DP-1 logical height = 3840 − 1080 = 2760
             position x=0 y=2760
             transform "normal"
+            scale 1.0
         }
 
         // Per-mode overrides (keybinds, outputs, spawn-at-startup)
@@ -155,7 +161,7 @@
       force = true;
       text = ''
         // base mode
-        output "HDMI-A-2" {
+        output "DP-1" {
             off
         }
       '';
@@ -163,11 +169,16 @@
     "niri/modes/obs.kdl" = {
       force = true;
       text = ''
-        // OBS mode — HDMI-A-2 reserved for OBS Fullscreen Projector (Preview)
+        // OBS mode — OBS itself opens on HDMI-A-2 (Dell); DP-1 (AMD, 1080p) is
+        // reserved for the OBS Fullscreen Projector (Preview). The projector rule
+        // comes second so it overrides the general OBS rule for that window.
         window-rule {
             match app-id="com.obsproject.Studio"
-            match title="Fullscreen Projector"
             open-on-output "HDMI-A-2"
+        }
+        window-rule {
+            match app-id="com.obsproject.Studio" title="Fullscreen Projector"
+            open-on-output "DP-1"
             open-fullscreen true
             open-focused false
         }
@@ -177,7 +188,7 @@
       force = true;
       text = ''
         // LLM mode
-        output "HDMI-A-2" {
+        output "DP-1" {
             off
         }
       '';
@@ -186,7 +197,7 @@
       force = true;
       text = ''
         // Gaming mode — second monitor off, gamescope gets a dedicated fullscreen slot
-        output "HDMI-A-2" {
+        output "DP-1" {
             off
         }
         // gamescope's nested Wayland toplevel reports app_id: null (confirmed via
