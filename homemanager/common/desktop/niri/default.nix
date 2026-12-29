@@ -65,8 +65,11 @@
         // DP-1: 1920×1080 → logical 1920×1080
         output "HDMI-A-2" {
             // Far left — 1600×1200, top edge aligns with DP-5. The extender's EDID
-            // only advertises 4K modes, so niri picks 3840x2160 unless a custom
-            // mode is set.
+            // only advertises 4K modes, so the mode is forced with the standard VESA
+            // DMT 1600x1200@60 timing. niri's auto-generated CVT timing (161 MHz) and
+            // the reduced-blanking one (130.25 MHz) are both rejected by the driver
+            // (DRM atomic TestFailed); this one is accepted.
+            modeline 162.000 1600 1664 1856 2160 1200 1201 1204 1250 "+hsync" "+vsync"
             position x=0 y=0
             transform "normal"
             scale 1.0
