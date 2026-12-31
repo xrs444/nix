@@ -44,3 +44,21 @@ comment = "Wrapper version; underlying LAPACK/OpenBLAS is past 3.10.0"
 ["brotli-1.2.1-fish-completions"]
 cve = ["CVE-2026-111497"]
 comment = "Generated shell completions for brotli 1.2.1; same false positive"
+
+# Triaged 2026-12-30.
+["glibc-2.44-57"]
+cve = ["CVE-2026-5450"]
+comment = "Affects 2.7-2.43 only; fixed in 2.44"
+
+["glibc-2.44-79"]
+cve = ["CVE-2026-5450"]
+comment = "Affects 2.7-2.43 only; fixed in 2.44"
+
+["glibc-2.42-103"]
+cve = ["CVE-2026-5450"]
+comment = "Backported on release/2.42; nixpkgs applies 2.42-master.patch"
+
+["unbound-1.26.2"]
+cve = ["CVE-2026-133557", "CVE-2026-133569"]
+until = "2027-02-01"
+comment = "DoQ server flaws; only libunbound is installed, no resolver with a quic-port. Fixed in 1.26.3"
