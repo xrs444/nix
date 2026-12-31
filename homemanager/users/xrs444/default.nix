@@ -41,6 +41,10 @@ in
         init.defaultBranch = "main";
         pull.rebase = false;
         core.editor = "nano";
+        # Home Manager owns ~/.config/git/config (read-only store symlink), so
+        # `gh auth setup-git` can't write it — declare the helper here instead.
+        credential."https://github.com".helper = "!${pkgs.gh}/bin/gh auth git-credential";
+        credential."https://gist.github.com".helper = "!${pkgs.gh}/bin/gh auth git-credential";
       };
       ignores = [ ".DS_Store" ];
     };
