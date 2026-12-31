@@ -60,7 +60,7 @@
         // GPU wiring: NVIDIA card has DP-5, DP-6 (4K Dells) and HDMI-A-2 (1600x1200
         // Dell via HDMI extender); AMD card has DP-1 (1080p OBS monitoring feed).
         // HDMI-A-2: 1600x1200 → logical 1600×1200
-        // DP-5: 4K portrait (2160×3840 after 270° rotation) → logical 2160×3840
+        // DP-5: 4K portrait (2160×3840 after 90° rotation) → logical 2160×3840
         // DP-6: 4K landscape (3840×2160) → logical 3840×2160
         // DP-1: 1920×1080 → logical 1920×1080
         output "HDMI-A-2" {
@@ -79,7 +79,7 @@
             // Explicit scale 1.0 required — niri auto-picks ~1.5 for this 27" 4K
             // panel's DPI when no scale is set, it does NOT default to 1.0.
             position x=1600 y=0
-            transform "270"
+            transform "90"
             scale 1.0
         }
         output "DP-6" {
