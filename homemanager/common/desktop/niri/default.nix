@@ -180,7 +180,7 @@
             open-on-output "HDMI-A-2"
         }
         window-rule {
-            match app-id="com.obsproject.Studio" title="Fullscreen Projector"
+            match app-id="com.obsproject.Studio" title="^Projector - "
             open-on-output "DP-1"
             open-fullscreen true
             open-focused false
