@@ -18,7 +18,7 @@ jobs:
           ref: main
 
       - name: Set up Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@v32
 
       - name: Read Docs-Clippy prompt
         id: get_prompt
