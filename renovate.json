@@ -1,8 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "dependencyDashboard": true,
-  "dependencyDashboardTitle": "Renovate Dependency Dashboard",
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Renovate Dependency Dashboard"
+  },
   "packageRules": [
     {
       "description": "nixpkgs, home-manager, nix-darwin are managed by lockupdater.yml with build verification — show in dashboard only, require manual checkbox to open a PR",
